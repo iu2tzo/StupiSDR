@@ -35,6 +35,12 @@ class ReceiverService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    /** App rimossa dai recenti senza ricezione attiva: il servizio non deve restare. */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        if (SdrEngine.state.value.link == Link.Idle) stopSelf()
+        super.onTaskRemoved(rootIntent)
+    }
+
     override fun onCreate() {
         super.onCreate()
         val nm = getSystemService(NotificationManager::class.java)
@@ -53,7 +59,7 @@ class ReceiverService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == ACTION_STOP) { SdrEngine.disconnect(); return START_NOT_STICKY }
+        if (intent?.action == ACTION_STOP) { SdrEngine.disconnect(); stopSelf(); return START_NOT_STICKY }
         if (android.os.Build.VERSION.SDK_INT >= 29)
             startForeground(NOTIF_ID, buildNotification(SdrEngine.state.value),
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
@@ -103,6 +109,8 @@ class ReceiverService : Service() {
 
     override fun onDestroy() {
         scope.cancel()
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        getSystemService(NotificationManager::class.java).cancel(NOTIF_ID)
         session?.release(); session = null
         wake?.let { if (it.isHeld) it.release() }
         wifi?.let { if (it.isHeld) it.release() }

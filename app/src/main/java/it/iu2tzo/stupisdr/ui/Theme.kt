@@ -7,14 +7,19 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import it.iu2tzo.stupisdr.SdrEngine
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 
 /** Colori dinamici Material You (Android 12+) con angoli molto arrotondati. */
 @Composable
 fun SdrTheme(content: @Composable () -> Unit) {
+    // (la modalità effettiva è esposta anche a MainActivity tramite isDark)
     val ctx = LocalContext.current
-    val dark = isSystemInDarkTheme()
+    val mode by SdrEngine.theme.collectAsState()
+    val dark = when (mode) { SdrEngine.ThemeMode.Dark -> true; SdrEngine.ThemeMode.Light -> false; else -> isSystemInDarkTheme() }
     val scheme = when {
         android.os.Build.VERSION.SDK_INT >= 31 -> if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
         dark -> androidx.compose.material3.darkColorScheme(primary = androidx.compose.ui.graphics.Color(0xFF5CE1E6),
@@ -27,4 +32,10 @@ fun SdrTheme(content: @Composable () -> Unit) {
         extraLarge = RoundedCornerShape(36.dp),
     )
     MaterialTheme(colorScheme = scheme, shapes = shapes, content = content)
+}
+
+@Composable
+fun isDark(): Boolean {
+    val mode by SdrEngine.theme.collectAsState()
+    return when (mode) { SdrEngine.ThemeMode.Dark -> true; SdrEngine.ThemeMode.Light -> false; else -> isSystemInDarkTheme() }
 }

@@ -1,6 +1,15 @@
 package it.iu2tzo.stupisdr.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.material3.Switch
+import it.iu2tzo.stupisdr.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -102,13 +111,29 @@ fun ServerListScreen() {
     var servers by remember { mutableStateOf(store.load()) }
     var adding by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<SavedServer?>(null) }
+    var appSettings by remember { mutableStateOf(false) }
+    val activity = ctx as? android.app.Activity
+    BackHandler { SdrEngine.disconnect(); activity?.finishAndRemoveTask() }
+    if (appSettings) AlertDialog(onDismissRequest = { appSettings = false },
+        confirmButton = { TextButton(onClick = { appSettings = false }) { Text("Chiudi") } },
+        title = { Text("Impostazioni") }, text = { ThemeChooser() })
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 20.dp)) {
             Spacer(Modifier.height(24.dp))
-            Text("StupiSDR", style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
-            Text("Ricevitori OpenWebRX", style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(64.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xFF0B1220))) {
+                    Image(painterResource(R.drawable.ic_launcher_foreground), null,
+                        Modifier.size(64.dp).scale(1.45f))
+                }
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("StupiSDR", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    Text("OpenWebRX Client", style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                IconButton(onClick = { appSettings = true }) { Icon(Icons.Filled.Settings, "Impostazioni") }
+            }
             Spacer(Modifier.height(20.dp))
 
             if (servers.isEmpty()) {
@@ -379,14 +404,28 @@ private fun stepLabel(hz: Int) = if (hz >= 1000) "${hz / 1000.0}".removeSuffix("
 private fun SettingsSheet(onDismiss: () -> Unit) {
     val st by SdrEngine.state.collectAsState()
     ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp).navigationBarsPadding(),
+        Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())
+            .padding(horizontal = 24.dp).padding(bottom = 32.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("Audio", style = MaterialTheme.typography.titleMedium)
             Text("Volume", style = MaterialTheme.typography.labelMedium)
             Slider(st.volume, { SdrEngine.setVolume(it) }, valueRange = 0f..1f)
             Text("Squelch: " + if (st.squelch <= -150) "spento" else "${st.squelch} dB", style = MaterialTheme.typography.labelMedium)
             Slider(if (st.squelch <= -150) -150f else st.squelch.toFloat(),
-                { SdrEngine.setSquelch(if (it <= -145f) -150 else it.toInt()) }, valueRange = -150f..0f)
+                { SdrEngine.setSquelch(if (it <= -145f) -150 else it.toInt()) }, valueRange = -150f..0f,
+                enabled = !st.autoSquelch)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Squelch automatico", style = MaterialTheme.typography.bodyLarge)
+                    Text("Rumore di fondo + 2 dB (stimato dallo S-meter)", style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Switch(st.autoSquelch, { SdrEngine.setAutoSquelch(it) })
+            }
+
+            Spacer(Modifier.height(8.dp))
+            Text("Tema", style = MaterialTheme.typography.titleMedium)
+            ThemeChooser()
 
             Spacer(Modifier.height(8.dp))
             Text("Larghezza di banda", style = MaterialTheme.typography.titleMedium)
@@ -478,4 +517,16 @@ private fun formatDigits(hz: Double): String {
     val mhz = v / 1_000_000; val khz = (v / 1000) % 1000; val h = v % 1000
     return if (mhz > 0) String.format(Locale.US, "%d.%03d.%03d", mhz, khz, h)
     else String.format(Locale.US, "%d.%03d", khz, h)
+}
+
+@Composable
+private fun ThemeChooser() {
+    val mode by SdrEngine.theme.collectAsState()
+    val items = listOf(SdrEngine.ThemeMode.System to "Sistema", SdrEngine.ThemeMode.Light to "Chiaro", SdrEngine.ThemeMode.Dark to "Scuro")
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        items.forEachIndexed { i, (m, label) ->
+            SegmentedButton(selected = mode == m, onClick = { SdrEngine.setTheme(m) },
+                shape = SegmentedButtonDefaults.itemShape(i, items.size)) { Text(label, maxLines = 1) }
+        }
+    }
 }

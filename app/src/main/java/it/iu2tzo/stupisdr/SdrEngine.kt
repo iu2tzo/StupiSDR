@@ -42,6 +42,8 @@ data class RxState(
     val modes: List<ModeInfo> = emptyList(),
     val volume: Float = 1f,
     val palette: Int = 0,
+    /** Squelch automatico: livello di rumore stimato dallo S-meter + 2 dB. */
+    val autoSquelch: Boolean = false,
     val rangeDb: Float = 50f,
     val lastRowMs: Long = 0,
 ) {
@@ -85,7 +87,47 @@ object SdrEngine : OwrxClient.Callbacks {
     private var lastUrl = ""
     private var lastName = ""
 
-    fun init(context: Context) { if (!::app.isInitialized) app = context.applicationContext }
+    enum class ThemeMode { System, Light, Dark }
+
+    private val _theme = MutableStateFlow(ThemeMode.System)
+    val theme: StateFlow<ThemeMode> = _theme.asStateFlow()
+    private val prefs get() = app.getSharedPreferences("settings", Context.MODE_PRIVATE)
+
+    fun init(context: Context) {
+        if (::app.isInitialized) return
+        app = context.applicationContext
+        _theme.value = runCatching { ThemeMode.valueOf(prefs.getString("theme", "System")!!) }.getOrDefault(ThemeMode.System)
+        _state.update { it.copy(autoSquelch = prefs.getBoolean("autoSquelch", false)) }
+    }
+
+    fun setTheme(m: ThemeMode) {
+        _theme.value = m
+        prefs.edit().putString("theme", m.name).apply()
+    }
+
+    // ── squelch automatico ──────────────────────────────────────────────────
+    private val smTimes = ArrayDeque<Long>()
+    private val smVals = ArrayDeque<Float>()
+
+    private fun resetNoiseFloor() { smTimes.clear(); smVals.clear() }
+
+    private fun feedSmeter(db: Float) {
+        val now = System.currentTimeMillis()
+        smTimes.addLast(now); smVals.addLast(db)
+        while (smTimes.isNotEmpty() && now - smTimes.first() > 20_000) { smTimes.removeFirst(); smVals.removeFirst() }
+        val s = _state.value
+        if (!s.autoSquelch || smVals.size < 15 || now - smTimes.first() < 3_000) return
+        val sorted = smVals.sorted()
+        val floor = sorted[(sorted.size * 0.2f).toInt()]
+        val target = Math.round(floor + 2f).coerceIn(-149, 0)
+        if (target != s.squelch) setSquelch(target)
+    }
+
+    fun setAutoSquelch(on: Boolean) {
+        prefs.edit().putBoolean("autoSquelch", on).apply()
+        resetNoiseFloor()
+        _state.update { it.copy(autoSquelch = on) }
+    }
 
     // ── ciclo di vita ───────────────────────────────────────────────────────
     fun connect(url: String, name: String) {
@@ -98,6 +140,7 @@ object SdrEngine : OwrxClient.Callbacks {
 
     private fun open() {
         started = false
+        resetNoiseFloor()
         waterfall.clear()
         player = AudioPlayer().also { it.volume = _state.value.volume }
         _state.update { it.copy(link = Link.Connecting, error = null, serverName = lastName, serverUrl = lastUrl,
@@ -186,7 +229,7 @@ object SdrEngine : OwrxClient.Callbacks {
             }
             "smeter" -> {
                 val v = msg.optDouble("value", 0.0)
-                if (v > 0) _state.update { it.copy(smeterDb = (10 * log10(v)).toFloat()) }
+                if (v > 0) { val db = (10 * log10(v)).toFloat(); _state.update { it.copy(smeterDb = db) }; feedSmeter(db) }
             }
             "receiver_details" -> {
                 val n = msg.optJSONObject("value")?.optString("receiver_name").orEmpty()
@@ -277,6 +320,7 @@ object SdrEngine : OwrxClient.Callbacks {
         val s = _state.value
         if (s.sampRate <= 0) return
         val off = clampOffset(freqHz - s.centerFreq, s.sampRate)
+        if (off != s.offset) resetNoiseFloor()
         _state.update { it.copy(offset = off) }
         val now = System.currentTimeMillis()
         if (final || now - lastTuneSent > 60) {
@@ -302,6 +346,7 @@ object SdrEngine : OwrxClient.Callbacks {
         val di = s.modes.firstOrNull { it.id == demod }
         val (lo, hi) = if (known) bandpassFor(demod, di) else s.lowCut to s.highCut
         val off = clampOffset(b.freq - s.centerFreq, s.sampRate)
+        resetNoiseFloor()
         _state.update { it.copy(mode = if (known) demod else it.mode, lowCut = lo, highCut = hi, offset = off) }
         sendParams("mod" to _state.value.mode, "low_cut" to lo, "high_cut" to hi, "offset_freq" to off.toLong())
         // porta in vista la frequenza se è fuori dalla finestra di zoom
@@ -313,11 +358,13 @@ object SdrEngine : OwrxClient.Callbacks {
         val s = _state.value
         val info = s.modes.firstOrNull { it.id == id }
         val (lo, hi) = bandpassFor(id, info)
+        resetNoiseFloor()
         _state.update { it.copy(mode = id, lowCut = lo, highCut = hi) }
         sendParams("mod" to id, "low_cut" to lo, "high_cut" to hi)
     }
 
     fun setBandwidth(low: Int, high: Int) {
+        resetNoiseFloor()
         _state.update { it.copy(lowCut = low, highCut = high) }
         sendParams("low_cut" to low, "high_cut" to high)
     }
