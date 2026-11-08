@@ -148,7 +148,7 @@ In alternativa si può aprire la cartella in **Android Studio** e premere *Run*.
 - Le build di **debug** aggiungono il suffisso `d` seguito da un numero incrementale: `20261108.0.1d1`, `20261108.0.1d2` … Il numero riparte da 1 quando cambia la versione.
 - Il numero di versione si trova in `version.properties`; il contatore di debug in `debug-build.properties` (non versionato) e aumenta a ogni `assembleDebug` riuscito.
 - L'APK di debug viene copiato come `dist/StupiSDR.<versione>.apk`.
-- Le versioni **rilasciate** non hanno il suffisso `d`: ogni rilascio ha un tag Git (`v0.1`, `v0.2` …) e una release su GitHub con le novità in italiano e in inglese. Dopo un rilascio, la versione successiva è +0.1 con suffisso `d1`.
+- Le versioni **rilasciate** non hanno il suffisso `d`: ogni rilascio ha un tag Git (`v0.1`, `v0.2` …) e una release su GitHub con le novità in italiano e in inglese e l'APK firmato come allegato. Dopo un rilascio, la versione successiva è +0.1 con suffisso `d1`.
 - La versione è visibile nell'app, nella finestra *Impostazioni* (icona ingranaggio) della pagina dei server.
 
 <a id="it-funziona"></a>
@@ -335,7 +335,7 @@ Alternatively you can open the folder in **Android Studio** and press *Run*.
 - **Debug** builds add the suffix `d` followed by an incremental number: `20261108.0.1d1`, `20261108.0.1d2` … The number restarts at 1 when the version changes.
 - The version number is in `version.properties`; the debug counter is in `debug-build.properties` (not versioned) and increases at every successful `assembleDebug`.
 - The debug APK is copied as `dist/StupiSDR.<version>.apk`.
-- **Released** versions have no `d` suffix: every release has a Git tag (`v0.1`, `v0.2` …) and a GitHub release with the news in Italian and English. After a release, the next version is +0.1 with the `d1` suffix.
+- **Released** versions have no `d` suffix: every release has a Git tag (`v0.1`, `v0.2` …) and a GitHub release with the news in Italian and English and the signed APK attached. After a release, the next version is +0.1 with the `d1` suffix.
 - The version is visible in the app, in the *Settings* dialog (gear icon) of the servers page.
 
 <a id="en-works"></a>
