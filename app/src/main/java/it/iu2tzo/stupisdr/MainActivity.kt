@@ -36,7 +36,8 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         super.onDestroy()
         // Chiusura voluta (indietro dalla lista server): niente servizio, niente notifica, processo terminato.
-        if (isFinishing && SdrEngine.state.value.link == Link.Idle) {
+        if (isFinishing && SdrEngine.state.value.link == Link.Idle &&
+            it.iu2tzo.stupisdr.car.StupiCarService.activeSessions.get() <= 0) {
             ReceiverService.stop(applicationContext)
             getSystemService(android.app.NotificationManager::class.java).cancelAll()
             android.os.Process.killProcess(android.os.Process.myPid())

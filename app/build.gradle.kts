@@ -89,11 +89,11 @@ val bumpDebugBuild = tasks.register("bumpDebugBuild") {
     onlyIf { tasks.named("assembleDebug").get().state.failure == null }
     doLast { debugFile.writeText("version=" + baseVersion + "\n" + "n=" + (debugN + 1) + "\n") }
 }
-// Copia dell'APK con il nome StupiSDR.<versione>.apk in dist/
+// Copia dell'APK con il nome StupiSDR.<versione>.apk in .DoNotDistribute/apk/
 val namedDebugApk = tasks.register<Copy>("namedDebugApk") {
     onlyIf { tasks.named("assembleDebug").get().state.failure == null }
     from(layout.buildDirectory.file("outputs/apk/debug/app-debug.apk"))
-    into(rootProject.layout.projectDirectory.dir("dist"))
+    into(rootProject.layout.projectDirectory.dir(".DoNotDistribute/apk"))
     rename { "StupiSDR." + buildDate + "." + baseVersion + "d" + debugN + ".apk" }
 }
 bumpDebugBuild { mustRunAfter(namedDebugApk) }

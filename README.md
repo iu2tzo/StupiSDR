@@ -39,7 +39,7 @@ Funzioni della versione attuale:
 - profili del ricevitore (cambio profilo del server) e menu a tendina con tutti i **bookmark** del server (tocco = frequenza e modulazione del bookmark);
 - tema Sistema / Chiaro / Scuro;
 - numero di versione e data di compilazione nelle impostazioni;
-- **in sviluppo (0.2): integrazione con Android Auto** (schermata a template con server e stato, frequenza, modulazione con barra S-meter e dB, elenchi di profili e bookmark, passo e pulsanti −/+). Con i template di Android Auto i controlli sono quelli consentiti dalla libreria Car App (nessun cursore o menu a tendina libero), quindi la barra è testuale e le "tendine" sono elenchi. Non ancora provata su un'unità reale o sul Desktop Head Unit.
+- **in sviluppo (0.2): integrazione con Android Auto**: pagina con nome del server e stato, frequenza, modulazione con SNR (dB e barra) e tasti −/+ per la frequenza; il tasto Impostazioni apre l'elenco Profilo, Bookmark, Passo di sintonia e Disconnetti il server. Con i template di Android Auto i controlli sono quelli consentiti dalla libreria Car App (nessun cursore o menu a tendina libero), quindi la barra è testuale e le "tendine" sono elenchi. Provata sul Desktop Head Unit.
 
 Lingua dell'interfaccia: italiano.
 
@@ -84,7 +84,6 @@ StupiSDR/
 ├─ LICENSE                      testo della GNU GPL versione 3
 ├─ version.properties           numero di versione (es. version=0.1)
 ├─ debug-build.properties       contatore delle build di debug (generato, non versionato)
-├─ dist/                        APK con nome StupiSDR.<versione>.apk (generato, non versionato)
 ├─ settings.gradle.kts, build.gradle.kts, gradle.properties
 ├─ gradlew, gradlew.bat, gradle/wrapper/      Gradle wrapper (Gradle 9.3.1)
 └─ app/
@@ -128,12 +127,12 @@ export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk"
 
 Su Linux / macOS è sufficiente impostare `JAVA_HOME` e `ANDROID_HOME` e lanciare `./gradlew :app:assembleDebug`.
 
-Risultato: `app/build/outputs/apk/debug/app-debug.apk` e una copia con il nome `dist/StupiSDR.<versione>.apk`. La compilazione impiega circa uno o due minuti.
+Risultato: `app/build/outputs/apk/debug/app-debug.apk` e una copia con il nome `.DoNotDistribute/apk/StupiSDR.<versione>.apk`. La compilazione impiega circa uno o due minuti.
 
 **Installazione su un telefono collegato** (debug USB attivo):
 
 ```bash
-adb install -r dist/StupiSDR.<versione>.apk
+adb install -r .DoNotDistribute/apk/StupiSDR.<versione>.apk
 adb shell am start -n it.iu2tzo.stupisdr/.MainActivity
 ```
 
@@ -149,7 +148,7 @@ In alternativa si può aprire la cartella in **Android Studio** e premere *Run*.
 - Il nome mostrato è **data di compilazione + versione**: `AAAAMMGG.versione`, per esempio `20261108.0.1`.
 - Le build di **debug** aggiungono il suffisso `d` seguito da un numero incrementale: `20261108.0.1d1`, `20261108.0.1d2` … Il numero riparte da 1 quando cambia la versione.
 - Il numero di versione si trova in `version.properties`; il contatore di debug in `debug-build.properties` (non versionato) e aumenta a ogni `assembleDebug` riuscito.
-- L'APK di debug viene copiato come `dist/StupiSDR.<versione>.apk`.
+- L'APK di debug viene copiato come `.DoNotDistribute/apk/StupiSDR.<versione>.apk`.
 - Le versioni **rilasciate** non hanno il suffisso `d`: ogni rilascio ha un tag Git (`v0.1`, `v0.2` …) e una release su GitHub con le novità in italiano e in inglese e l'APK firmato come allegato. Dopo un rilascio, la versione successiva è +0.1 con suffisso `d1`.
 - La versione è visibile nell'app, nella finestra *Impostazioni* (icona ingranaggio) della pagina dei server.
 
@@ -229,7 +228,7 @@ Features of the current version:
 - receiver profiles (server profile change) and a drop-down menu with all the server's **bookmarks** (tap = the bookmark's frequency and modulation);
 - System / Light / Dark theme;
 - version number and build date in the settings;
-- **in development (0.2): Android Auto integration** (template-based screen with server and status, frequency, modulation with S-meter bar and dB, profile and bookmark lists, step and −/+ buttons). With Android Auto templates the controls are those allowed by the Car App library (no free-form slider or drop-down), so the gauge is textual and the "drop-downs" are lists. Not yet tested on a real head unit or on the Desktop Head Unit.
+- **in development (0.2): Android Auto integration**: page with server name and status, frequency, modulation with SNR (dB and bar) and −/+ buttons for the frequency; the Settings button opens the list Profile, Bookmark, Tuning step and Disconnect the server. With Android Auto templates the controls are those allowed by the Car App library (no free-form slider or drop-down), so the gauge is textual and the "drop-downs" are lists. Tested on the Desktop Head Unit.
 
 Interface language: Italian.
 
@@ -274,7 +273,6 @@ StupiSDR/
 ├─ LICENSE                      text of the GNU GPL version 3
 ├─ version.properties           version number (e.g. version=0.1)
 ├─ debug-build.properties       debug build counter (generated, not versioned)
-├─ dist/                        APK named StupiSDR.<version>.apk (generated, not versioned)
 ├─ settings.gradle.kts, build.gradle.kts, gradle.properties
 ├─ gradlew, gradlew.bat, gradle/wrapper/      Gradle wrapper (Gradle 9.3.1)
 └─ app/
@@ -318,12 +316,12 @@ export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk"
 
 On Linux / macOS it is enough to set `JAVA_HOME` and `ANDROID_HOME` and run `./gradlew :app:assembleDebug`.
 
-Result: `app/build/outputs/apk/debug/app-debug.apk` and a copy named `dist/StupiSDR.<version>.apk`. The build takes about one or two minutes.
+Result: `app/build/outputs/apk/debug/app-debug.apk` and a copy named `.DoNotDistribute/apk/StupiSDR.<version>.apk`. The build takes about one or two minutes.
 
 **Installing on a connected phone** (USB debugging enabled):
 
 ```bash
-adb install -r dist/StupiSDR.<version>.apk
+adb install -r .DoNotDistribute/apk/StupiSDR.<version>.apk
 adb shell am start -n it.iu2tzo.stupisdr/.MainActivity
 ```
 
@@ -339,7 +337,7 @@ Alternatively you can open the folder in **Android Studio** and press *Run*.
 - The displayed name is **build date + version**: `YYYYMMDD.version`, for example `20261108.0.1`.
 - **Debug** builds add the suffix `d` followed by an incremental number: `20261108.0.1d1`, `20261108.0.1d2` … The number restarts at 1 when the version changes.
 - The version number is in `version.properties`; the debug counter is in `debug-build.properties` (not versioned) and increases at every successful `assembleDebug`.
-- The debug APK is copied as `dist/StupiSDR.<version>.apk`.
+- The debug APK is copied as `.DoNotDistribute/apk/StupiSDR.<version>.apk`.
 - **Released** versions have no `d` suffix: every release has a Git tag (`v0.1`, `v0.2` …) and a GitHub release with the news in Italian and English and the signed APK attached. After a release, the next version is +0.1 with the `d1` suffix.
 - The version is visible in the app, in the *Settings* dialog (gear icon) of the servers page.
 
