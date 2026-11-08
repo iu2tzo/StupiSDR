@@ -1,0 +1,383 @@
+# StupiSDR
+
+**Client Android per ricevitori OpenWebRX / OpenWebRX+** · **Android client for OpenWebRX / OpenWebRX+ receivers**
+
+[🇮🇹 Italiano](#italiano) · [🇬🇧 English](#english)
+
+---
+
+<a id="italiano"></a>
+
+# 🇮🇹 Italiano
+
+## Indice
+
+1. [Cos'è](#it-cose)
+2. [Stato del progetto](#it-stato)
+3. [Come è stato creato](#it-creato)
+4. [Licenza](#it-licenza)
+5. [Struttura delle directory](#it-struttura)
+6. [Come si compila](#it-compila)
+7. [Versionamento](#it-versione)
+8. [Come funziona](#it-funziona)
+9. [Uso dell'app](#it-uso)
+10. [Limiti noti](#it-limiti)
+11. [Librerie di terze parti](#it-terze)
+
+<a id="it-cose"></a>
+## 1. Cos'è
+
+**StupiSDR** è un client Android nativo, con interfaccia moderna (Material 3), per ricevitori **[OpenWebRX](https://github.com/jketterl/openwebrx)** e **[OpenWebRX+](https://github.com/luarvique/openwebrx)** (fork di luarvique). È pensato soprattutto per collegarsi a un server **privato**, ma funziona con qualsiasi server OpenWebRX raggiungibile via HTTP o HTTPS.
+
+Funzioni della versione attuale:
+
+- elenco dei server salvati (tocco = connetti, pressione prolungata = modifica nome e indirizzo, cestino = elimina);
+- spettro, righello e cascata (waterfall) fluidi, con zoom e scorrimento, quattro palette e contrasto regolabile;
+- audio in tempo reale (anche in background, a schermo spento, con servizio in primo piano, notifica e controlli multimediali);
+- sintonia: tocco sullo spettro o sulla cascata, trascinamento del cursore, pulsanti −/+, frequenza digitabile, passo configurabile (100 Hz … 25 kHz) a cui si agganciano i tocchi;
+- modi di demodulazione e larghezza di banda, squelch, volume;
+- profili del ricevitore (cambio profilo del server) e menu a tendina con tutti i **bookmark** del server (tocco = frequenza e modulazione del bookmark);
+- tema Sistema / Chiaro / Scuro;
+- numero di versione e data di compilazione nelle impostazioni.
+
+Lingua dell'interfaccia: italiano.
+
+<a id="it-stato"></a>
+## 2. Stato del progetto
+
+Versione in lavorazione: **0.1** (build di debug). Il progetto è giovane e sperimentale.
+
+Provato su un Samsung Galaxy S8 (Android 9) con un server OpenWebRX+ sulla rete locale e con un server raggiunto in HTTPS: connessione, spettro, cascata, S-meter, avvio dell'audio, bookmark, aggancio al passo, tema scuro, uscita completa dell'app.
+
+**Non ancora verificato:** funzionamento per molti minuti a schermo spento, audio udibile su tutti i tipi di flusso (HD mono/stereo), Android 14–16, cambio profilo dal menu. Non esistono ancora test automatici.
+
+<a id="it-creato"></a>
+## 3. Come è stato creato
+
+- **Obiettivo:** avere un client Android moderno, "tipo EchoSDR", per un server OpenWebRX+ privato, leggero (circa 30 MB l'APK di debug) e che continui a funzionare in background.
+- **Analisi preliminare:** è stata studiata l'app [VibeSDR](https://github.com/stuey3d/vibesdr) (React Native, GPLv3) solo per capire come un client mobile dialoga con OpenWebRX e se un server privato è utilizzabile. Se ne è concluso che lo è, perché il protocollo è quello standard di OpenWebRX.
+- **Scrittura del codice:** l'app è stata scritta **da zero (clean-room)** in **Kotlin** con **Jetpack Compose**, a partire dalla **descrizione del protocollo WebSocket di OpenWebRX** ricavata dai sorgenti del server `luarvique/openwebrx` (messaggi JSON e frame binari). **Nessun codice di VibeSDR è stato copiato.** Il decoder IMA-ADPCM implementa un algoritmo pubblico e standard.
+- **Sviluppo assistito:** il progetto è stato realizzato dal radioamatore IU2TZO con l'assistenza di **Claude Code** (Anthropic, modello Claude Sonnet 5.5), che ha scritto e compilato il codice, lo ha provato su un telefono reale tramite `adb` e ha tenuto il documento di passaggio `HANDOVER.md`. I commit riportano la riga `Co-Authored-By`.
+- **Scelte tecniche principali:** Kotlin + Compose (BOM 2025.10.01, Material 3), OkHttp per il WebSocket, coroutine e `StateFlow`, `AudioTrack` su un thread dedicato, servizio in primo piano di tipo `mediaPlayback` con `MediaSession`, Android Gradle Plugin 9.0.1 e Gradle 9.3.1. `minSdk` è 28 (per poter provare l'app su un telefono con Android 9); `targetSdk` e `compileSdk` sono 36 (Android 16).
+- **Documento di passaggio:** [`HANDOVER.md`](HANDOVER.md) descrive nel dettaglio architettura, protocollo, stato verificato / non verificato e prossimi passi, ed è aggiornato a ogni commit.
+
+<a id="it-licenza"></a>
+## 4. Licenza
+
+StupiSDR è distribuito con licenza **GNU General Public License versione 3** (o, a tua scelta, qualsiasi versione successiva): vedi il file [`LICENSE`](LICENSE).
+
+È possibile scegliere la GPL? **Sì**, per questi motivi (valutazione tecnica, non consulenza legale):
+
+- Il codice dell'app è originale e di proprietà dell'autore: non deriva da VibeSDR (GPLv3) né dal codice di OpenWebRX (AGPLv3), quindi nessuna licenza esterna impone vincoli diversi.
+- Le dipendenze sono tutte con licenza **Apache 2.0** (AndroidX/Compose/Material 3, OkHttp e Okio, kotlinx.coroutines, libreria standard di Kotlin, Gradle wrapper). La Apache 2.0 è **compatibile con la GPLv3** (non lo sarebbe con la GPLv2 "solo"): per questo è stata scelta la versione 3.
+- Il collegamento a un server OpenWebRX avviene via rete con un protocollo: il client non contiene codice del server.
+- Se in futuro si copiasse codice di VibeSDR (GPLv3) la scelta resterebbe compatibile; se si copiasse codice di OpenWebRX (AGPLv3) andrebbero rispettati anche gli obblighi della AGPL.
+
+Per ridistribuire l'app su store (ad esempio Google Play) vanno comunque verificate le condizioni dello store rispetto alla GPL.
+
+<a id="it-struttura"></a>
+## 5. Struttura delle directory
+
+```
+StupiSDR/
+├─ README.md                    questo file (italiano + inglese)
+├─ HANDOVER.md                  documento di passaggio per sviluppatori / agenti
+├─ LICENSE                      testo della GNU GPL versione 3
+├─ version.properties           numero di versione (es. version=0.1)
+├─ debug-build.properties       contatore delle build di debug (generato, non versionato)
+├─ dist/                        APK con nome StupiSDR.<versione>.apk (generato, non versionato)
+├─ settings.gradle.kts, build.gradle.kts, gradle.properties
+├─ gradlew, gradlew.bat, gradle/wrapper/      Gradle wrapper (Gradle 9.3.1)
+└─ app/
+   ├─ build.gradle.kts          configurazione del modulo, versione, nome APK
+   ├─ proguard-rules.pro
+   └─ src/main/
+      ├─ AndroidManifest.xml    permessi, servizio mediaPlayback
+      ├─ res/                   icona adattiva, temi
+      └─ java/it/iu2tzo/stupisdr/
+         ├─ Adpcm.kt            decoder IMA-ADPCM (FFT e audio)
+         ├─ OwrxClient.kt       client WebSocket del protocollo OpenWebRX
+         ├─ AudioPlayer.kt      riproduzione audio (AudioTrack)
+         ├─ Waterfall.kt        palette e buffer circolare della cascata
+         ├─ SdrEngine.kt        stato condiviso, comandi di sintonia, riconnessione
+         ├─ ReceiverService.kt  servizio in primo piano, MediaSession, notifica
+         ├─ ServerStore.kt      server salvati
+         ├─ MainActivity.kt     activity principale
+         └─ ui/                 Theme.kt, Screens.kt, WaterfallView.kt, Util.kt
+```
+
+Le cartelle `build/`, `.gradle/`, `.idea/`, `local.properties`, `*.apk` e `.DoNotDistribute/` (dati privati di prova) non sono versionate.
+
+<a id="it-compila"></a>
+## 6. Come si compila
+
+**Requisiti**
+
+- **JDK 17 o successivo** (va bene quello incluso in Android Studio).
+- **Android SDK** con la piattaforma 36 (Gradle la scarica se manca, accettate le licenze) e le build-tools.
+- Connessione a Internet al primo build (Gradle e dipendenze).
+- File `local.properties` nella radice con il percorso dell'SDK, per esempio `sdk.dir=C:/Users/<utente>/AppData/Local/Android/Sdk` (oppure la variabile d'ambiente `ANDROID_HOME`). Non è versionato.
+
+**Compilazione da riga di comando** (esempio con Git Bash su Windows):
+
+```bash
+export JAVA_HOME="C:/Program Files/Android/Android Studio/jbr"
+export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk"
+./gradlew --no-daemon :app:assembleDebug
+```
+
+Su Linux / macOS è sufficiente impostare `JAVA_HOME` e `ANDROID_HOME` e lanciare `./gradlew :app:assembleDebug`.
+
+Risultato: `app/build/outputs/apk/debug/app-debug.apk` e una copia con il nome `dist/StupiSDR.<versione>.apk`. La compilazione impiega circa uno o due minuti.
+
+**Installazione su un telefono collegato** (debug USB attivo):
+
+```bash
+adb install -r dist/StupiSDR.<versione>.apk
+adb shell am start -n it.iu2tzo.stupisdr/.MainActivity
+```
+
+In alternativa si può aprire la cartella in **Android Studio** e premere *Run*.
+
+**Release:** `isMinifyEnabled` è già attivo, ma non è ancora configurata la firma: per una build release serve un proprio keystore (da non versionare).
+
+<a id="it-versione"></a>
+## 7. Versionamento
+
+- Si parte da **0.1**. Modifiche minime: **+0.01** (0.11 … 0.19). Modifiche rilevanti: **+0.1** (0.2, 0.3 …).
+- Le versioni **le decide l'autore**; gli assistenti possono solo proporle.
+- Il nome mostrato è **data di compilazione + versione**: `AAAAMMGG.versione`, per esempio `20261108.0.1`.
+- Le build di **debug** aggiungono il suffisso `d` seguito da un numero incrementale: `20261108.0.1d1`, `20261108.0.1d2` … Il numero riparte da 1 quando cambia la versione.
+- Il numero di versione si trova in `version.properties`; il contatore di debug in `debug-build.properties` (non versionato) e aumenta a ogni `assembleDebug` riuscito.
+- L'APK di debug viene copiato come `dist/StupiSDR.<versione>.apk`.
+- La versione è visibile nell'app, nella finestra *Impostazioni* (icona ingranaggio) della pagina dei server.
+
+<a id="it-funziona"></a>
+## 8. Come funziona
+
+- **Protocollo:** un solo WebSocket (`http` → `ws`, `https` → `wss`, percorso `/ws/`). Handshake testuale `SERVER DE CLIENT client=stupisdr type=receiver`, poi messaggi JSON (configurazione, profili, modi, bookmark, S-meter, errori) e frame binari: FFT (compressi con ADPCM o `float32`) e audio (mono 12 kHz, HD mono 48 kHz, HD stereo, con ADPCM).
+- **Comandi inviati:** `connectionproperties`, `dspcontrol` (frequenza di offset, modulazione, bande passanti, squelch) e `selectprofile`.
+- **Spettro e cascata:** il server invia l'FFT dell'intero profilo (centro ± metà della frequenza di campionamento); zoom e scorrimento avvengono sul client. La cascata è un buffer circolare in `Bitmap` (512 righe, fino a 4096 colonne) con soglia di rumore automatica (20° percentile mediato nel tempo).
+- **Motore:** `SdrEngine` è un singleton che espone lo stato come `StateFlow` e invia i comandi; si riconnette fino a cinque volte con attesa crescente.
+- **Background:** `ReceiverService` è un servizio in primo piano di tipo `mediaPlayback` con `MediaSession`, notifica con azione "Disconnetti", wake lock parziale e Wi-Fi lock. Su telefoni con gestione batteria aggressiva può servire disattivare l'ottimizzazione batteria per l'app.
+- **Uscita:** il tasto "indietro" dalla lista dei server chiude completamente l'app (servizio, notifica e processo).
+
+<a id="it-uso"></a>
+## 9. Uso dell'app
+
+1. **Aggiungi server** (pulsante in basso) e inserisci nome e indirizzo, per esempio `http://192.168.1.50:8073` oppure `https://owrx.tuodominio.it`.
+2. Tocca un server per connetterti; tieni premuto per modificarlo.
+3. Nella pagina del ricevitore:
+   - **Spettro (in alto, con i picchi):** il cursore segue il dito; un tocco sintonizza.
+   - **Cascata (in basso):** trascina per scorrere, pizzica per ingrandire, tocca per sintonizzare. Le frequenze si agganciano ai multipli del **Passo** impostato in fondo alla pagina.
+   - **Profilo** e **Bookmark**: menu in alto; il bookmark imposta frequenza e modulazione.
+   - **Frequenza:** tocca i numeri grandi per digitarla.
+   - **Impostazioni** (ingranaggio): volume, squelch (con il pulsante "Imposta al livello attuale + 2 dB"), larghezza di banda, palette, contrasto, reset dello zoom, tema.
+4. La freccia indietro disconnette; un secondo "indietro" dalla lista chiude l'app.
+
+<a id="it-limiti"></a>
+## 10. Limiti noti
+
+- Connessioni HTTPS con certificato **self-signed** non supportate (errore chiaro all'utente).
+- Nessuna *magic key* per i controlli bloccati dall'operatore, nessuna autenticazione con password.
+- Nessun cambio di centro / frequenza dell'SDR né cambio di SDR; nessun pannello per i decoder lato server (ADS-B, DAB, FT8, RDS, DMR …): i modi digitali usano il demodulatore sottostante.
+- S-meter in dB relativi (non calibrato in dBm / unità S).
+- Layout pensato per telefoni in verticale.
+- Interfaccia solo in italiano.
+- Vedi `HANDOVER.md` per l'elenco completo e le priorità.
+
+<a id="it-terze"></a>
+## 11. Librerie di terze parti
+
+Tutte con licenza Apache 2.0: AndroidX (Activity, Core, Lifecycle), Jetpack Compose e Material 3, OkHttp 4.12 con Okio, kotlinx.coroutines, libreria standard di Kotlin e Gradle wrapper.
+
+*OpenWebRX è un progetto di Jakob Ketterl, OpenWebRX+ di Marat Fayzullin (luarvique), con i rispettivi marchi e licenze. StupiSDR è un progetto indipendente, non affiliato a tali progetti.*
+
+---
+
+<a id="english"></a>
+
+# 🇬🇧 English
+
+## Table of contents
+
+1. [What it is](#en-what)
+2. [Project status](#en-status)
+3. [How it was created](#en-created)
+4. [License](#en-license)
+5. [Directory structure](#en-structure)
+6. [How to build](#en-build)
+7. [Versioning](#en-version)
+8. [How it works](#en-works)
+9. [Using the app](#en-use)
+10. [Known limitations](#en-limits)
+11. [Third-party libraries](#en-third)
+
+<a id="en-what"></a>
+## 1. What it is
+
+**StupiSDR** is a native Android client with a modern interface (Material 3) for **[OpenWebRX](https://github.com/jketterl/openwebrx)** and **[OpenWebRX+](https://github.com/luarvique/openwebrx)** (luarvique's fork) receivers. It is mainly meant to connect to a **private** server, but it works with any OpenWebRX server reachable over HTTP or HTTPS.
+
+Features of the current version:
+
+- list of saved servers (tap = connect, long press = edit name and address, trash can = delete);
+- smooth spectrum, ruler and waterfall, with zoom and panning, four palettes and adjustable contrast;
+- real-time audio (also in the background, with the screen off, through a foreground service, a notification and media controls);
+- tuning: tap on the spectrum or on the waterfall, dragging the cursor, −/+ buttons, typed frequency, configurable step (100 Hz … 25 kHz) to which taps snap;
+- demodulation modes and bandwidth, squelch, volume;
+- receiver profiles (server profile change) and a drop-down menu with all the server's **bookmarks** (tap = the bookmark's frequency and modulation);
+- System / Light / Dark theme;
+- version number and build date in the settings.
+
+Interface language: Italian.
+
+<a id="en-status"></a>
+## 2. Project status
+
+Version in progress: **0.1** (debug build). The project is young and experimental.
+
+Tested on a Samsung Galaxy S8 (Android 9) with an OpenWebRX+ server on the local network and with a server reached over HTTPS: connection, spectrum, waterfall, S-meter, audio start, bookmarks, snapping to the step, dark theme, complete exit of the app.
+
+**Not yet verified:** operation for many minutes with the screen off, audible audio on all stream types (HD mono/stereo), Android 14–16, profile change from the menu. There are no automated tests yet.
+
+<a id="en-created"></a>
+## 3. How it was created
+
+- **Goal:** to have a modern Android client, "EchoSDR-like", for a private OpenWebRX+ server, lightweight (about 30 MB for the debug APK) and able to keep working in the background.
+- **Preliminary analysis:** the app [VibeSDR](https://github.com/stuey3d/vibesdr) (React Native, GPLv3) was studied only to understand how a mobile client talks to OpenWebRX and whether a private server can be used. The conclusion was that it can, because the protocol is the standard OpenWebRX one.
+- **Writing the code:** the app was written **from scratch (clean-room)** in **Kotlin** with **Jetpack Compose**, starting from the **description of the OpenWebRX WebSocket protocol** obtained from the sources of the `luarvique/openwebrx` server (JSON messages and binary frames). **No VibeSDR code was copied.** The IMA-ADPCM decoder implements a public, standard algorithm.
+- **Assisted development:** the project was built by the radio amateur IU2TZO with the assistance of **Claude Code** (Anthropic, model Claude Sonnet 5.5), which wrote and compiled the code, tested it on a real phone through `adb` and maintained the handover document `HANDOVER.md`. The commits carry the `Co-Authored-By` line.
+- **Main technical choices:** Kotlin + Compose (BOM 2025.10.01, Material 3), OkHttp for the WebSocket, coroutines and `StateFlow`, `AudioTrack` on a dedicated thread, a foreground service of type `mediaPlayback` with `MediaSession`, Android Gradle Plugin 9.0.1 and Gradle 9.3.1. `minSdk` is 28 (to be able to try the app on a phone running Android 9); `targetSdk` and `compileSdk` are 36 (Android 16).
+- **Handover document:** [`HANDOVER.md`](HANDOVER.md) describes in detail the architecture, the protocol, the verified / not verified status and the next steps, and is updated at every commit.
+
+<a id="en-license"></a>
+## 4. License
+
+StupiSDR is distributed under the **GNU General Public License version 3** (or, at your option, any later version): see the [`LICENSE`](LICENSE) file.
+
+Can the GPL be chosen? **Yes**, for these reasons (a technical assessment, not legal advice):
+
+- The app's code is original and owned by the author: it does not derive from VibeSDR (GPLv3) nor from the OpenWebRX code (AGPLv3), so no external license imposes different constraints.
+- The dependencies all use the **Apache 2.0** license (AndroidX/Compose/Material 3, OkHttp and Okio, kotlinx.coroutines, the Kotlin standard library, the Gradle wrapper). Apache 2.0 is **compatible with GPLv3** (it would not be with "GPLv2 only"): that is why version 3 was chosen.
+- The connection to an OpenWebRX server takes place over the network with a protocol: the client contains no server code.
+- If VibeSDR code (GPLv3) were copied in the future the choice would remain compatible; if OpenWebRX code (AGPLv3) were copied, the AGPL obligations would also have to be met.
+
+To redistribute the app on stores (for example Google Play) the store's conditions still have to be checked against the GPL.
+
+<a id="en-structure"></a>
+## 5. Directory structure
+
+```
+StupiSDR/
+├─ README.md                    this file (Italian + English)
+├─ HANDOVER.md                  handover document for developers / agents
+├─ LICENSE                      text of the GNU GPL version 3
+├─ version.properties           version number (e.g. version=0.1)
+├─ debug-build.properties       debug build counter (generated, not versioned)
+├─ dist/                        APK named StupiSDR.<version>.apk (generated, not versioned)
+├─ settings.gradle.kts, build.gradle.kts, gradle.properties
+├─ gradlew, gradlew.bat, gradle/wrapper/      Gradle wrapper (Gradle 9.3.1)
+└─ app/
+   ├─ build.gradle.kts          module configuration, version, APK name
+   ├─ proguard-rules.pro
+   └─ src/main/
+      ├─ AndroidManifest.xml    permissions, mediaPlayback service
+      ├─ res/                   adaptive icon, themes
+      └─ java/it/iu2tzo/stupisdr/
+         ├─ Adpcm.kt            IMA-ADPCM decoder (FFT and audio)
+         ├─ OwrxClient.kt       WebSocket client of the OpenWebRX protocol
+         ├─ AudioPlayer.kt      audio playback (AudioTrack)
+         ├─ Waterfall.kt        palettes and circular buffer of the waterfall
+         ├─ SdrEngine.kt        shared state, tuning commands, reconnection
+         ├─ ReceiverService.kt  foreground service, MediaSession, notification
+         ├─ ServerStore.kt      saved servers
+         ├─ MainActivity.kt     main activity
+         └─ ui/                 Theme.kt, Screens.kt, WaterfallView.kt, Util.kt
+```
+
+The `build/`, `.gradle/`, `.idea/`, `local.properties`, `*.apk` and `.DoNotDistribute/` (private test data) folders are not versioned.
+
+<a id="en-build"></a>
+## 6. How to build
+
+**Requirements**
+
+- **JDK 17 or later** (the one included in Android Studio will do).
+- **Android SDK** with platform 36 (Gradle downloads it if missing, once the licenses are accepted) and the build-tools.
+- An Internet connection at the first build (Gradle and dependencies).
+- A `local.properties` file in the root with the SDK path, for example `sdk.dir=C:/Users/<user>/AppData/Local/Android/Sdk` (or the `ANDROID_HOME` environment variable). It is not versioned.
+
+**Command-line build** (example with Git Bash on Windows):
+
+```bash
+export JAVA_HOME="C:/Program Files/Android/Android Studio/jbr"
+export ANDROID_HOME="$LOCALAPPDATA/Android/Sdk"
+./gradlew --no-daemon :app:assembleDebug
+```
+
+On Linux / macOS it is enough to set `JAVA_HOME` and `ANDROID_HOME` and run `./gradlew :app:assembleDebug`.
+
+Result: `app/build/outputs/apk/debug/app-debug.apk` and a copy named `dist/StupiSDR.<version>.apk`. The build takes about one or two minutes.
+
+**Installing on a connected phone** (USB debugging enabled):
+
+```bash
+adb install -r dist/StupiSDR.<version>.apk
+adb shell am start -n it.iu2tzo.stupisdr/.MainActivity
+```
+
+Alternatively you can open the folder in **Android Studio** and press *Run*.
+
+**Release:** `isMinifyEnabled` is already on, but signing is not configured yet: a release build needs your own keystore (not to be versioned).
+
+<a id="en-version"></a>
+## 7. Versioning
+
+- It starts at **0.1**. Minimal changes: **+0.01** (0.11 … 0.19). Significant changes: **+0.1** (0.2, 0.3 …).
+- Versions are **decided by the author**; assistants can only propose them.
+- The displayed name is **build date + version**: `YYYYMMDD.version`, for example `20261108.0.1`.
+- **Debug** builds add the suffix `d` followed by an incremental number: `20261108.0.1d1`, `20261108.0.1d2` … The number restarts at 1 when the version changes.
+- The version number is in `version.properties`; the debug counter is in `debug-build.properties` (not versioned) and increases at every successful `assembleDebug`.
+- The debug APK is copied as `dist/StupiSDR.<version>.apk`.
+- The version is visible in the app, in the *Settings* dialog (gear icon) of the servers page.
+
+<a id="en-works"></a>
+## 8. How it works
+
+- **Protocol:** a single WebSocket (`http` → `ws`, `https` → `wss`, path `/ws/`). Text handshake `SERVER DE CLIENT client=stupisdr type=receiver`, then JSON messages (configuration, profiles, modes, bookmarks, S-meter, errors) and binary frames: FFT (compressed with ADPCM or `float32`) and audio (mono 12 kHz, HD mono 48 kHz, HD stereo, with ADPCM).
+- **Commands sent:** `connectionproperties`, `dspcontrol` (offset frequency, modulation, passbands, squelch) and `selectprofile`.
+- **Spectrum and waterfall:** the server sends the FFT of the whole profile (center ± half the sampling rate); zoom and panning happen on the client. The waterfall is a circular buffer in a `Bitmap` (512 rows, up to 4096 columns) with an automatic noise threshold (20th percentile averaged over time).
+- **Engine:** `SdrEngine` is a singleton that exposes the state as a `StateFlow` and sends the commands; it reconnects up to five times with increasing delay.
+- **Background:** `ReceiverService` is a foreground service of type `mediaPlayback` with `MediaSession`, a notification with a "Disconnect" action, a partial wake lock and a Wi-Fi lock. On phones with aggressive battery management it may be necessary to disable battery optimization for the app.
+- **Exit:** the "back" button from the server list closes the app completely (service, notification and process).
+
+<a id="en-use"></a>
+## 9. Using the app
+
+1. **Add server** (button at the bottom) and enter a name and address, for example `http://192.168.1.50:8073` or `https://owrx.yourdomain.com`.
+2. Tap a server to connect; long press to edit it.
+3. On the receiver page:
+   - **Spectrum (top, with the peaks):** the cursor follows your finger; a tap tunes.
+   - **Waterfall (bottom):** drag to pan, pinch to zoom, tap to tune. Frequencies snap to multiples of the **Step** set at the bottom of the page.
+   - **Profile** and **Bookmark:** menus at the top; a bookmark sets frequency and modulation.
+   - **Frequency:** tap the big digits to type it.
+   - **Settings** (gear): volume, squelch (with the "Set to current level + 2 dB" button), bandwidth, palette, contrast, zoom reset, theme.
+4. The back arrow disconnects; a second "back" from the list closes the app.
+
+<a id="en-limits"></a>
+## 10. Known limitations
+
+- HTTPS connections with a **self-signed** certificate are not supported (a clear error is shown to the user).
+- No *magic key* for controls locked by the operator, no password authentication.
+- No change of the SDR's center / frequency nor change of SDR; no panel for server-side decoders (ADS-B, DAB, FT8, RDS, DMR …): digital modes use the underlying demodulator.
+- S-meter in relative dB (not calibrated in dBm / S units).
+- Layout designed for phones in portrait.
+- Interface in Italian only.
+- See `HANDOVER.md` for the full list and the priorities.
+
+<a id="en-third"></a>
+## 11. Third-party libraries
+
+All under the Apache 2.0 license: AndroidX (Activity, Core, Lifecycle), Jetpack Compose and Material 3, OkHttp 4.12 with Okio, kotlinx.coroutines, the Kotlin standard library and the Gradle wrapper.
+
+*OpenWebRX is a project by Jakob Ketterl, OpenWebRX+ by Marat Fayzullin (luarvique), with their respective trademarks and licenses. StupiSDR is an independent project, not affiliated with those projects.*
