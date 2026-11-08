@@ -57,9 +57,8 @@ Provato su un Samsung Galaxy S8 (Android 9) con un server OpenWebRX+ sulla rete 
 - **Obiettivo:** avere un client Android moderno, "tipo EchoSDR", per un server OpenWebRX+ privato, leggero (circa 30 MB l'APK di debug) e che continui a funzionare in background.
 - **Analisi preliminare:** è stata studiata l'app [VibeSDR](https://github.com/stuey3d/vibesdr) (React Native, GPLv3) solo per capire come un client mobile dialoga con OpenWebRX e se un server privato è utilizzabile. Se ne è concluso che lo è, perché il protocollo è quello standard di OpenWebRX.
 - **Scrittura del codice:** l'app è stata scritta **da zero (clean-room)** in **Kotlin** con **Jetpack Compose**, a partire dalla **descrizione del protocollo WebSocket di OpenWebRX** ricavata dai sorgenti del server `luarvique/openwebrx` (messaggi JSON e frame binari). **Nessun codice di VibeSDR è stato copiato.** Il decoder IMA-ADPCM implementa un algoritmo pubblico e standard.
-- **Sviluppo assistito:** il progetto è stato realizzato dal radioamatore IU2TZO con l'assistenza di **Claude Code** (Anthropic, modello Claude Sonnet 5.5), che ha scritto e compilato il codice, lo ha provato su un telefono reale tramite `adb` e ha tenuto il documento di passaggio `HANDOVER.md`. I commit riportano la riga `Co-Authored-By`.
+- **Sviluppo assistito:** il progetto è stato realizzato dal radioamatore IU2TZO con l'assistenza di **Claude Code** (Anthropic, modello Claude Sonnet 5.5), che ha scritto e compilato il codice, lo ha provato su un telefono reale tramite `adb` . I commit riportano la riga `Co-Authored-By`.
 - **Scelte tecniche principali:** Kotlin + Compose (BOM 2025.10.01, Material 3), OkHttp per il WebSocket, coroutine e `StateFlow`, `AudioTrack` su un thread dedicato, servizio in primo piano di tipo `mediaPlayback` con `MediaSession`, Android Gradle Plugin 9.0.1 e Gradle 9.3.1. `minSdk` è 28 (per poter provare l'app su un telefono con Android 9); `targetSdk` e `compileSdk` sono 36 (Android 16).
-- **Documento di passaggio:** [`HANDOVER.md`](HANDOVER.md) descrive nel dettaglio architettura, protocollo, stato verificato / non verificato e prossimi passi, ed è aggiornato a ogni commit.
 
 <a id="it-licenza"></a>
 ## 4. Licenza
@@ -81,7 +80,6 @@ Per ridistribuire l'app su store (ad esempio Google Play) vanno comunque verific
 ```
 StupiSDR/
 ├─ README.md                    questo file (italiano + inglese)
-├─ HANDOVER.md                  documento di passaggio per sviluppatori / agenti
 ├─ LICENSE                      testo della GNU GPL versione 3
 ├─ version.properties           numero di versione (es. version=0.1)
 ├─ debug-build.properties       contatore delle build di debug (generato, non versionato)
@@ -184,7 +182,6 @@ In alternativa si può aprire la cartella in **Android Studio** e premere *Run*.
 - S-meter in dB relativi (non calibrato in dBm / unità S).
 - Layout pensato per telefoni in verticale.
 - Interfaccia solo in italiano.
-- Vedi `HANDOVER.md` per l'elenco completo e le priorità.
 
 <a id="it-terze"></a>
 ## 11. Librerie di terze parti
@@ -246,9 +243,8 @@ Tested on a Samsung Galaxy S8 (Android 9) with an OpenWebRX+ server on the local
 - **Goal:** to have a modern Android client, "EchoSDR-like", for a private OpenWebRX+ server, lightweight (about 30 MB for the debug APK) and able to keep working in the background.
 - **Preliminary analysis:** the app [VibeSDR](https://github.com/stuey3d/vibesdr) (React Native, GPLv3) was studied only to understand how a mobile client talks to OpenWebRX and whether a private server can be used. The conclusion was that it can, because the protocol is the standard OpenWebRX one.
 - **Writing the code:** the app was written **from scratch (clean-room)** in **Kotlin** with **Jetpack Compose**, starting from the **description of the OpenWebRX WebSocket protocol** obtained from the sources of the `luarvique/openwebrx` server (JSON messages and binary frames). **No VibeSDR code was copied.** The IMA-ADPCM decoder implements a public, standard algorithm.
-- **Assisted development:** the project was built by the radio amateur IU2TZO with the assistance of **Claude Code** (Anthropic, model Claude Sonnet 5.5), which wrote and compiled the code, tested it on a real phone through `adb` and maintained the handover document `HANDOVER.md`. The commits carry the `Co-Authored-By` line.
+- **Assisted development:** the project was built by the radio amateur IU2TZO with the assistance of **Claude Code** (Anthropic, model Claude Sonnet 5.5), which wrote and compiled the code, tested it on a real phone through `adb`. The commits carry the `Co-Authored-By` line.
 - **Main technical choices:** Kotlin + Compose (BOM 2025.10.01, Material 3), OkHttp for the WebSocket, coroutines and `StateFlow`, `AudioTrack` on a dedicated thread, a foreground service of type `mediaPlayback` with `MediaSession`, Android Gradle Plugin 9.0.1 and Gradle 9.3.1. `minSdk` is 28 (to be able to try the app on a phone running Android 9); `targetSdk` and `compileSdk` are 36 (Android 16).
-- **Handover document:** [`HANDOVER.md`](HANDOVER.md) describes in detail the architecture, the protocol, the verified / not verified status and the next steps, and is updated at every commit.
 
 <a id="en-license"></a>
 ## 4. License
@@ -270,7 +266,6 @@ To redistribute the app on stores (for example Google Play) the store's conditio
 ```
 StupiSDR/
 ├─ README.md                    this file (Italian + English)
-├─ HANDOVER.md                  handover document for developers / agents
 ├─ LICENSE                      text of the GNU GPL version 3
 ├─ version.properties           version number (e.g. version=0.1)
 ├─ debug-build.properties       debug build counter (generated, not versioned)
@@ -373,7 +368,6 @@ Alternatively you can open the folder in **Android Studio** and press *Run*.
 - S-meter in relative dB (not calibrated in dBm / S units).
 - Layout designed for phones in portrait.
 - Interface in Italian only.
-- See `HANDOVER.md` for the full list and the priorities.
 
 <a id="en-third"></a>
 ## 11. Third-party libraries
