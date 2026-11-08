@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.material3.Switch
 import it.iu2tzo.stupisdr.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -412,15 +411,9 @@ private fun SettingsSheet(onDismiss: () -> Unit) {
             Slider(st.volume, { SdrEngine.setVolume(it) }, valueRange = 0f..1f)
             Text("Squelch: " + if (st.squelch <= -150) "spento" else "${st.squelch} dB", style = MaterialTheme.typography.labelMedium)
             Slider(if (st.squelch <= -150) -150f else st.squelch.toFloat(),
-                { SdrEngine.setSquelch(if (it <= -145f) -150 else it.toInt()) }, valueRange = -150f..0f,
-                enabled = !st.autoSquelch)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("Squelch automatico", style = MaterialTheme.typography.bodyLarge)
-                    Text("Rumore di fondo + 2 dB (stimato dallo S-meter)", style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Switch(st.autoSquelch, { SdrEngine.setAutoSquelch(it) })
+                { SdrEngine.setSquelch(if (it <= -145f) -150 else it.toInt()) }, valueRange = -150f..0f)
+            FilledTonalButton(onClick = { SdrEngine.setSquelchFromSmeter() }, modifier = Modifier.fillMaxWidth()) {
+                Text("Imposta al livello attuale + 2 dB (${"%.0f".format(st.smeterDb)} dB)")
             }
 
             Spacer(Modifier.height(8.dp))
