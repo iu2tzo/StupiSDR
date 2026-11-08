@@ -115,7 +115,14 @@ fun ServerListScreen() {
     BackHandler { SdrEngine.disconnect(); activity?.finishAndRemoveTask() }
     if (appSettings) AlertDialog(onDismissRequest = { appSettings = false },
         confirmButton = { TextButton(onClick = { appSettings = false }) { Text("Chiudi") } },
-        title = { Text("Impostazioni") }, text = { ThemeChooser() })
+        title = { Text("Impostazioni") }, text = {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text("Tema", style = MaterialTheme.typography.titleMedium)
+                ThemeChooser()
+                Text("Versione ${it.iu2tzo.stupisdr.BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        })
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 20.dp)) {

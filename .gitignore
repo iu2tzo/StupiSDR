@@ -7,3 +7,5 @@ local.properties
 captures/
 *.apk
 .DoNotDistribute/
+debug-build.properties
+dist/

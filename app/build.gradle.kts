@@ -1,7 +1,22 @@
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+
+// ── Versione ────────────────────────────────────────────────────────────────
+// Numero di versione: version.properties (lo decide l'utente). Nome finale: AAAAMMGG.<versione>
+// Le build debug aggiungono il suffisso "d<N>" con N incrementale (debug-build.properties, non versionato;
+// riparte da 1 quando cambia la versione).
+val baseVersion = Properties().apply { rootProject.file("version.properties").inputStream().use { load(it) } }
+    .getProperty("version").trim()
+val debugFile = rootProject.file("debug-build.properties")
+val debugProps = Properties().apply { if (debugFile.exists()) debugFile.inputStream().use { load(it) } }
+val debugN = if (debugProps.getProperty("version") == baseVersion) (debugProps.getProperty("n")?.toIntOrNull() ?: 1) else 1
+val buildDate: String = LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE)
 
 android {
     namespace = "it.iu2tzo.stupisdr"
@@ -12,10 +27,13 @@ android {
         minSdk = 28          // ottimizzata per Android 16 (target 36); 28 permette di provarla su telefoni più vecchi
         targetSdk = 36
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "$buildDate.$baseVersion"
     }
 
     buildTypes {
+        debug {
+            versionNameSuffix = "d$debugN"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -30,6 +48,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -47,3 +66,18 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
+
+// Dopo una build debug riuscita il contatore passa al numero successivo.
+val bumpDebugBuild = tasks.register("bumpDebugBuild") {
+    onlyIf { tasks.named("assembleDebug").get().state.failure == null }
+    doLast { debugFile.writeText("version=" + baseVersion + "\n" + "n=" + (debugN + 1) + "\n") }
+}
+// Copia dell'APK con il nome StupiSDR.<versione>.apk in dist/
+val namedDebugApk = tasks.register<Copy>("namedDebugApk") {
+    onlyIf { tasks.named("assembleDebug").get().state.failure == null }
+    from(layout.buildDirectory.file("outputs/apk/debug/app-debug.apk"))
+    into(rootProject.layout.projectDirectory.dir("dist"))
+    rename { "StupiSDR." + buildDate + "." + baseVersion + "d" + debugN + ".apk" }
+}
+bumpDebugBuild { mustRunAfter(namedDebugApk) }
+afterEvaluate { tasks.named("assembleDebug") { finalizedBy(namedDebugApk, bumpDebugBuild) } }
