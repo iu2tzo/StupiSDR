@@ -376,7 +376,7 @@ private fun Controls() {
     val st by SdrEngine.state.collectAsState()
     val step = st.step
     val onStep: (Int) -> Unit = { SdrEngine.setStep(it) }
-    val steps = listOf(100, 500, 1000, 5000, 9000, 12500, 25000)
+    val steps = SdrEngine.steps
     Surface(shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

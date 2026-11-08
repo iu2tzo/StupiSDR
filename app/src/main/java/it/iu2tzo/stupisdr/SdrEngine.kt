@@ -305,6 +305,9 @@ object SdrEngine : OwrxClient.Callbacks {
         }
     }
 
+    /** Passi di sintonia disponibili (Hz). */
+    val steps = listOf(100, 500, 1000, 5000, 9000, 12500, 25000)
+
     fun setStep(hz: Int) { _state.update { it.copy(step = hz) } }
 
     /** Sintonia da tocco sulla cascata: la frequenza si aggancia al multiplo più vicino del passo. */

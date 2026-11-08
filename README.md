@@ -38,7 +38,8 @@ Funzioni della versione attuale:
 - modi di demodulazione e larghezza di banda, squelch, volume;
 - profili del ricevitore (cambio profilo del server) e menu a tendina con tutti i **bookmark** del server (tocco = frequenza e modulazione del bookmark);
 - tema Sistema / Chiaro / Scuro;
-- numero di versione e data di compilazione nelle impostazioni.
+- numero di versione e data di compilazione nelle impostazioni;
+- **in sviluppo (0.2): integrazione con Android Auto** (schermata a template con server e stato, frequenza, modulazione con barra S-meter e dB, elenchi di profili e bookmark, passo e pulsanti −/+). Con i template di Android Auto i controlli sono quelli consentiti dalla libreria Car App (nessun cursore o menu a tendina libero), quindi la barra è testuale e le "tendine" sono elenchi. Non ancora provata su un'unità reale o sul Desktop Head Unit.
 
 Lingua dell'interfaccia: italiano.
 
@@ -101,6 +102,7 @@ StupiSDR/
          ├─ ReceiverService.kt  servizio in primo piano, MediaSession, notifica
          ├─ ServerStore.kt      server salvati
          ├─ MainActivity.kt     activity principale
+         ├─ car/                Android Auto: StupiCarService.kt, CarScreens.kt
          └─ ui/                 Theme.kt, Screens.kt, WaterfallView.kt, Util.kt
 ```
 
@@ -182,6 +184,7 @@ In alternativa si può aprire la cartella in **Android Studio** e premere *Run*.
 - Nessun cambio di centro / frequenza dell'SDR né cambio di SDR; nessun pannello per i decoder lato server (ADS-B, DAB, FT8, RDS, DMR …): i modi digitali usano il demodulatore sottostante.
 - S-meter in dB relativi (non calibrato in dBm / unità S).
 - Layout pensato per telefoni in verticale.
+- Android Auto: integrazione solo sperimentale (vedi sopra); l'elenco dei server abilitati a collegarsi (host validator) va ancora ristretto prima di una distribuzione pubblica.
 - Interfaccia solo in italiano.
 
 <a id="it-terze"></a>
@@ -225,7 +228,8 @@ Features of the current version:
 - demodulation modes and bandwidth, squelch, volume;
 - receiver profiles (server profile change) and a drop-down menu with all the server's **bookmarks** (tap = the bookmark's frequency and modulation);
 - System / Light / Dark theme;
-- version number and build date in the settings.
+- version number and build date in the settings;
+- **in development (0.2): Android Auto integration** (template-based screen with server and status, frequency, modulation with S-meter bar and dB, profile and bookmark lists, step and −/+ buttons). With Android Auto templates the controls are those allowed by the Car App library (no free-form slider or drop-down), so the gauge is textual and the "drop-downs" are lists. Not yet tested on a real head unit or on the Desktop Head Unit.
 
 Interface language: Italian.
 
@@ -288,6 +292,7 @@ StupiSDR/
          ├─ ReceiverService.kt  foreground service, MediaSession, notification
          ├─ ServerStore.kt      saved servers
          ├─ MainActivity.kt     main activity
+         ├─ car/                Android Auto: StupiCarService.kt, CarScreens.kt
          └─ ui/                 Theme.kt, Screens.kt, WaterfallView.kt, Util.kt
 ```
 
@@ -369,6 +374,7 @@ Alternatively you can open the folder in **Android Studio** and press *Run*.
 - No change of the SDR's center / frequency nor change of SDR; no panel for server-side decoders (ADS-B, DAB, FT8, RDS, DMR …): digital modes use the underlying demodulator.
 - S-meter in relative dB (not calibrated in dBm / S units).
 - Layout designed for phones in portrait.
+- Android Auto: experimental integration only (see above); the list of hosts allowed to connect (host validator) still has to be restricted before any public distribution.
 - Interface in Italian only.
 
 <a id="en-third"></a>
