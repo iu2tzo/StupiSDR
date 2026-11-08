@@ -45,9 +45,9 @@ Lingua dell'interfaccia: italiano.
 <a id="it-stato"></a>
 ## 2. Stato del progetto
 
-Versione in lavorazione: **0.1** (build di debug). Il progetto è giovane e sperimentale.
+Ultima versione rilasciata: **0.1** (`20261108.0.1`). Il progetto è giovane e sperimentale.
 
-Provato su un Samsung Galaxy S8 (Android 9) con un server OpenWebRX+ sulla rete locale e con un server raggiunto in HTTPS: connessione, spettro, cascata, S-meter, avvio dell'audio, bookmark, aggancio al passo, tema scuro, uscita completa dell'app.
+Provato su un Samsung Galaxy S8 (Android 9) con un server OpenWebRX+ sulla rete locale e con un server raggiunto in HTTPS: connessione, spettro, cascata, S-meter, avvio dell'audio, bookmark, aggancio al passo, tema scuro, uscita completa dell'app. Anche la build release (minificata e firmata) è stata provata sul telefono: si avvia, si connette e mostra spettro e bookmark.
 
 **Non ancora verificato:** funzionamento per molti minuti a schermo spento, audio udibile su tutti i tipi di flusso (HD mono/stereo), Android 14–16, cambio profilo dal menu. Non esistono ancora test automatici.
 
@@ -137,7 +137,7 @@ adb shell am start -n it.iu2tzo.stupisdr/.MainActivity
 
 In alternativa si può aprire la cartella in **Android Studio** e premere *Run*.
 
-**Release:** `isMinifyEnabled` è già attivo, ma non è ancora configurata la firma: per una build release serve un proprio keystore (da non versionare).
+**Release:** `./gradlew :app:assembleRelease` produce un APK minificato (`isMinifyEnabled`). Per firmarlo serve un proprio keystore: crea il file `.DoNotDistribute/signing.properties` (non versionato) con le chiavi `storeFile`, `storePassword`, `keyAlias` e `keyPassword`; senza quel file l'APK release resta non firmato e non è installabile. Il keystore e le password non vanno mai versionati. L'APK firmato viene copiato in `.DoNotDistribute/apk/StupiSDR.<AAAAMMGG>.<versione>.apk`. Gli aggiornamenti si installano sopra una versione già presente solo se firmati con la stessa chiave (passando da una build debug a una release, o viceversa, bisogna disinstallare l'app).
 
 <a id="it-versione"></a>
 ## 7. Versionamento
@@ -148,6 +148,7 @@ In alternativa si può aprire la cartella in **Android Studio** e premere *Run*.
 - Le build di **debug** aggiungono il suffisso `d` seguito da un numero incrementale: `20261108.0.1d1`, `20261108.0.1d2` … Il numero riparte da 1 quando cambia la versione.
 - Il numero di versione si trova in `version.properties`; il contatore di debug in `debug-build.properties` (non versionato) e aumenta a ogni `assembleDebug` riuscito.
 - L'APK di debug viene copiato come `dist/StupiSDR.<versione>.apk`.
+- Le versioni **rilasciate** non hanno il suffisso `d`: ogni rilascio ha un tag Git (`v0.1`, `v0.2` …) e una release su GitHub con le novità in italiano e in inglese. Dopo un rilascio, la versione successiva è +0.1 con suffisso `d1`.
 - La versione è visibile nell'app, nella finestra *Impostazioni* (icona ingranaggio) della pagina dei server.
 
 <a id="it-funziona"></a>
@@ -231,9 +232,9 @@ Interface language: Italian.
 <a id="en-status"></a>
 ## 2. Project status
 
-Version in progress: **0.1** (debug build). The project is young and experimental.
+Latest released version: **0.1** (`20261108.0.1`). The project is young and experimental.
 
-Tested on a Samsung Galaxy S8 (Android 9) with an OpenWebRX+ server on the local network and with a server reached over HTTPS: connection, spectrum, waterfall, S-meter, audio start, bookmarks, snapping to the step, dark theme, complete exit of the app.
+Tested on a Samsung Galaxy S8 (Android 9) with an OpenWebRX+ server on the local network and with a server reached over HTTPS: connection, spectrum, waterfall, S-meter, audio start, bookmarks, snapping to the step, dark theme, complete exit of the app. The release build (minified and signed) was also tested on the phone: it starts, connects and shows the spectrum and bookmarks.
 
 **Not yet verified:** operation for many minutes with the screen off, audible audio on all stream types (HD mono/stereo), Android 14–16, profile change from the menu. There are no automated tests yet.
 
@@ -323,7 +324,7 @@ adb shell am start -n it.iu2tzo.stupisdr/.MainActivity
 
 Alternatively you can open the folder in **Android Studio** and press *Run*.
 
-**Release:** `isMinifyEnabled` is already on, but signing is not configured yet: a release build needs your own keystore (not to be versioned).
+**Release:** `./gradlew :app:assembleRelease` produces a minified APK (`isMinifyEnabled`). To sign it you need your own keystore: create the file `.DoNotDistribute/signing.properties` (not versioned) with the keys `storeFile`, `storePassword`, `keyAlias` and `keyPassword`; without that file the release APK stays unsigned and cannot be installed. The keystore and the passwords must never be versioned. The signed APK is copied to `.DoNotDistribute/apk/StupiSDR.<YYYYMMDD>.<version>.apk`. Updates install over an existing version only if signed with the same key (when switching from a debug build to a release one, or vice versa, the app must be uninstalled).
 
 <a id="en-version"></a>
 ## 7. Versioning
@@ -334,6 +335,7 @@ Alternatively you can open the folder in **Android Studio** and press *Run*.
 - **Debug** builds add the suffix `d` followed by an incremental number: `20261108.0.1d1`, `20261108.0.1d2` … The number restarts at 1 when the version changes.
 - The version number is in `version.properties`; the debug counter is in `debug-build.properties` (not versioned) and increases at every successful `assembleDebug`.
 - The debug APK is copied as `dist/StupiSDR.<version>.apk`.
+- **Released** versions have no `d` suffix: every release has a Git tag (`v0.1`, `v0.2` …) and a GitHub release with the news in Italian and English. After a release, the next version is +0.1 with the `d1` suffix.
 - The version is visible in the app, in the *Settings* dialog (gear icon) of the servers page.
 
 <a id="en-works"></a>

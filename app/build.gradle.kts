@@ -18,6 +18,12 @@ val debugProps = Properties().apply { if (debugFile.exists()) debugFile.inputStr
 val debugN = if (debugProps.getProperty("version") == baseVersion) (debugProps.getProperty("n")?.toIntOrNull() ?: 1) else 1
 val buildDate: String = LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE)
 
+// Firma release: legge .DoNotDistribute/signing.properties (non versionato). Senza il file l'APK release resta non firmato.
+val signProps = Properties().apply {
+    val f = rootProject.file(".DoNotDistribute/signing.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
 android {
     namespace = "it.iu2tzo.stupisdr"
     compileSdk = 36
@@ -30,11 +36,21 @@ android {
         versionName = "$buildDate.$baseVersion"
     }
 
+    signingConfigs {
+        if (!signProps.isEmpty) create("release") {
+            storeFile = rootProject.file(signProps.getProperty("storeFile"))
+            storePassword = signProps.getProperty("storePassword")
+            keyAlias = signProps.getProperty("keyAlias")
+            keyPassword = signProps.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
         debug {
             versionNameSuffix = "d$debugN"
         }
         release {
+            if (!signProps.isEmpty) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -81,3 +97,12 @@ val namedDebugApk = tasks.register<Copy>("namedDebugApk") {
 }
 bumpDebugBuild { mustRunAfter(namedDebugApk) }
 afterEvaluate { tasks.named("assembleDebug") { finalizedBy(namedDebugApk, bumpDebugBuild) } }
+
+// Dopo una build release l'APK viene copiato in .DoNotDistribute/apk/ come StupiSDR.<AAAAMMGG>.<versione>.apk
+val namedReleaseApk = tasks.register<Copy>("namedReleaseApk") {
+    onlyIf { tasks.named("assembleRelease").get().state.failure == null }
+    from(layout.buildDirectory.file("outputs/apk/release/app-release.apk"))
+    into(rootProject.layout.projectDirectory.dir(".DoNotDistribute/apk"))
+    rename { "StupiSDR." + buildDate + "." + baseVersion + ".apk" }
+}
+afterEvaluate { tasks.named("assembleRelease") { finalizedBy(namedReleaseApk) } }
