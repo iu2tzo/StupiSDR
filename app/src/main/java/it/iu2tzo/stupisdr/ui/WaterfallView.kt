@@ -1,7 +1,9 @@
 package it.iu2tzo.stupisdr.ui
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
@@ -38,8 +40,8 @@ import kotlin.math.pow
 
 /**
  * Spettro + righello + cascata in un solo Canvas.
- * Gesti: trascina = scorri, pizzica = zoom sulla frequenza, tocco = sintonizza,
- * pressione lunga e trascinamento = sintonia continua.
+ * Gesti: sullo spettro (in alto) il cursore segue il dito; sulla cascata (in basso)
+ * trascina = scorri, pizzica = zoom; un tocco in entrambe sintonizza.
  */
 @Composable
 fun WaterfallView(modifier: Modifier = Modifier) {
@@ -57,30 +59,35 @@ fun WaterfallView(modifier: Modifier = Modifier) {
 
     fun xToFreq(x: Float): Double = curView.value.start + x.toDouble() / w * curView.value.span
 
-    Box(
-        modifier
-            .clipToBounds()
-            .pointerInput(Unit) {
-                detectTransformGestures { centroid, pan, zoom, _ ->
-                    val v = curView.value
-                    if (v.span <= 0) return@detectTransformGestures
-                    val fx = v.start + centroid.x.toDouble() / w * v.span
-                    val newSpan = v.span / zoom
-                    val newStart = fx - (centroid.x + pan.x).toDouble() / w * newSpan
-                    SdrEngine.setView(newStart, newSpan)
+    Box(modifier.clipToBounds()) {
+        // Gesti: in alto (spettro) il cursore segue il dito; in basso (cascata) scorrimento e pizzico.
+        Column(Modifier.fillMaxSize()) {
+            Box(Modifier.fillMaxWidth().weight(SPEC_FRAC)
+                .pointerInput(Unit) {
+                    detectTapGestures(onTap = { SdrEngine.tuneSnapped(xToFreq(it.x)) })
                 }
-            }
-            .pointerInput(Unit) {
-                detectTapGestures(onTap = { SdrEngine.tuneSnapped(xToFreq(it.x)) })
-            }
-            .pointerInput(Unit) {
-                detectDragGesturesAfterLongPress(
-                    onDragStart = { SdrEngine.tuneSnapped(xToFreq(it.x), final = false) },
-                    onDrag = { c, _ -> SdrEngine.tuneSnapped(xToFreq(c.position.x), final = false) },
-                    onDragEnd = { SdrEngine.tuneTo(curSt.value.freq) },
-                )
-            },
-    ) {
+                .pointerInput(Unit) {
+                    detectDragGestures(
+                        onDragStart = { SdrEngine.tuneSnapped(xToFreq(it.x), final = false) },
+                        onDrag = { c, _ -> c.consume(); SdrEngine.tuneSnapped(xToFreq(c.position.x), final = false) },
+                        onDragEnd = { SdrEngine.tuneTo(curSt.value.freq) },
+                    )
+                })
+            Box(Modifier.fillMaxWidth().weight(1f - SPEC_FRAC)
+                .pointerInput(Unit) {
+                    detectTransformGestures { centroid, pan, zoom, _ ->
+                        val v = curView.value
+                        if (v.span <= 0) return@detectTransformGestures
+                        val fx = v.start + centroid.x.toDouble() / w * v.span
+                        val newSpan = v.span / zoom
+                        val newStart = fx - (centroid.x + pan.x).toDouble() / w * newSpan
+                        SdrEngine.setView(newStart, newSpan)
+                    }
+                }
+                .pointerInput(Unit) {
+                    detectTapGestures(onTap = { SdrEngine.tuneSnapped(xToFreq(it.x)) })
+                })
+        }
         Canvas(Modifier.fillMaxSize()) {
             tick.value  // la sola lettura invalida il disegno a ogni riga, senza ricomporre
             w = size.width.toInt().coerceAtLeast(1)
@@ -90,7 +97,7 @@ fun WaterfallView(modifier: Modifier = Modifier) {
             drawRect(Color(0xFF05070C))
             if (bmp == null || v.span <= 0 || s.sampRate <= 0) return@Canvas
 
-            val specH = size.height * 0.24f
+            val specH = size.height * SPEC_FRAC
             val rulerH = 22.sp.toPx()
             val wfTop = specH + rulerH
             val wfH = size.height - wfTop
@@ -163,6 +170,8 @@ fun WaterfallView(modifier: Modifier = Modifier) {
         }
     }
 }
+
+private const val SPEC_FRAC = 0.24f
 
 private fun niceStep(raw: Double): Double {
     val p = 10.0.pow(floor(log10(raw)))
