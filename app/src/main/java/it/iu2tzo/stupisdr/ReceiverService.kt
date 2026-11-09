@@ -8,6 +8,9 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.media.MediaMetadata
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
@@ -30,6 +33,7 @@ import java.util.Locale
 class ReceiverService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var session: MediaSession? = null
+    private var focus: AudioFocusRequest? = null
     private var wake: PowerManager.WakeLock? = null
     private var wifi: WifiManager.WifiLock? = null
 
@@ -52,10 +56,33 @@ class ReceiverService : Service() {
             })
             isActive = true
         }
+        requestFocus()
         wake = getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "StupiSDR:rx").apply { acquire(12 * 60 * 60 * 1000L) }
         wifi = getSystemService(WifiManager::class.java)
             .createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "StupiSDR:wifi").apply { acquire() }
+    }
+
+    /**
+     * Focus audio: senza, Android Auto (e le auto) non instradano né mantengono l'audio dell'app.
+     * Perdita temporanea = muto, abbassamento = volume ridotto, perdita definitiva = disconnessione (come una pausa).
+     */
+    private fun requestFocus() {
+        val am = getSystemService(AudioManager::class.java)
+        val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+            .setAudioAttributes(AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+            .setOnAudioFocusChangeListener { change ->
+                when (change) {
+                    AudioManager.AUDIOFOCUS_GAIN -> SdrEngine.setDuck(1f)
+                    AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> SdrEngine.setDuck(0.3f)
+                    AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> SdrEngine.setDuck(0f)
+                    AudioManager.AUDIOFOCUS_LOSS -> SdrEngine.disconnect()
+                }
+            }.build()
+        focus = req
+        am.requestAudioFocus(req)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -111,6 +138,9 @@ class ReceiverService : Service() {
         scope.cancel()
         stopForeground(STOP_FOREGROUND_REMOVE)
         getSystemService(NotificationManager::class.java).cancel(NOTIF_ID)
+        focus?.let { getSystemService(AudioManager::class.java).abandonAudioFocusRequest(it) }
+        focus = null
+        SdrEngine.setDuck(1f)
         session?.release(); session = null
         wake?.let { if (it.isHeld) it.release() }
         wifi?.let { if (it.isHeld) it.release() }

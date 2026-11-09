@@ -13,7 +13,10 @@ class AudioPlayer {
     private val queue = LinkedBlockingQueue<Chunk>(64)
     @Volatile private var running = true
     @Volatile var volume = 1f
-        set(v) { field = v; track?.setVolume(v) }
+        set(v) { field = v; track?.setVolume(v * duck) }
+    /** Attenuazione imposta dal focus audio (0 = muto, 1 = nessuna). */
+    @Volatile var duck = 1f
+        set(v) { field = v; track?.setVolume(volume * v) }
     private var track: AudioTrack? = null
     private var rate = 0
     private var channels = 0
@@ -48,7 +51,7 @@ class AudioPlayer {
             .setBufferSizeInBytes(maxOf(min * 2, r * ch * 2 / 2)) // circa 0,5 s
             .setTransferMode(AudioTrack.MODE_STREAM)
             .build()
-        t.setVolume(volume)
+        t.setVolume(volume * duck)
         t.play()
         track = t; rate = r; channels = ch
     }

@@ -119,7 +119,7 @@ object SdrEngine : OwrxClient.Callbacks {
     private fun open() {
         started = false
         waterfall.clear()
-        player = AudioPlayer().also { it.volume = _state.value.volume }
+        player = AudioPlayer().also { it.volume = _state.value.volume; it.duck = duck }
         _state.update { it.copy(link = Link.Connecting, error = null, serverName = lastName, serverUrl = lastUrl,
             profiles = emptyList(), modes = emptyList(), smeterDb = -130f) }
         client = OwrxClient(this).also { it.connect(lastUrl) }
@@ -353,6 +353,11 @@ object SdrEngine : OwrxClient.Callbacks {
     fun selectProfile(id: String) {
         client?.send(JSONObject().put("type", "selectprofile").put("params", JSONObject().put("profile", id)))
     }
+
+    @Volatile private var duck = 1f
+
+    /** Attenuazione dovuta al focus audio (0 = muto): vale anche per i lettori creati dopo. */
+    fun setDuck(d: Float) { duck = d; player?.duck = d }
 
     fun setVolume(v: Float) {
         _state.update { it.copy(volume = v) }
