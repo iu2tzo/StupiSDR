@@ -20,6 +20,9 @@ data class ModeInfo(val id: String, val name: String, val low: Int?, val high: I
 
 data class Bookmark(val name: String, val freq: Double, val mod: String)
 
+/** Chi sta modulando su un canale digitale (per DMR uno per timeslot): `who` = nominativo/nome, `where` = TG, room o destinatario. */
+data class SlotMeta(val who: String, val where: String)
+
 data class RxState(
     val bookmarks: List<Bookmark> = emptyList(),
     /** Passo di sintonia in Hz: i tocchi sulla cascata si agganciano ai suoi multipli. */
@@ -44,10 +47,16 @@ data class RxState(
     val palette: Int = 0,
     val rangeDb: Float = 50f,
     val lastRowMs: Long = 0,
+    /** Metadati dei modi digitali: chiave = timeslot (0 = TS1, 1 = TS2; sempre 0 per i protocolli senza slot). */
+    val meta: Map<Int, SlotMeta> = emptyMap(),
+    /** Filtro timeslot DMR inviato al server: 1 = solo TS1, 2 = solo TS2, 3 = entrambi. */
+    val dmrFilter: Int = 3,
 ) {
     val freq: Double get() = centerFreq + offset
     val profileMin: Double get() = centerFreq - sampRate / 2
     val profileMax: Double get() = centerFreq + sampRate / 2
+    /** Timeslot DMR riprodotto (0 = TS1, 1 = TS2): con filtro "entrambi" vale TS2. */
+    val dmrPlaying: Int get() = if (dmrFilter == 1) 0 else 1
 }
 
 object ServiceFmt {
@@ -121,7 +130,8 @@ object SdrEngine : OwrxClient.Callbacks {
         waterfall.clear()
         player = AudioPlayer().also { it.volume = _state.value.volume; it.duck = duck }
         _state.update { it.copy(link = Link.Connecting, error = null, serverName = lastName, serverUrl = lastUrl,
-            profiles = emptyList(), modes = emptyList(), smeterDb = -130f) }
+            profiles = emptyList(), modes = emptyList(), smeterDb = -130f, meta = emptyMap(), dmrFilter = 3) }
+        dmrManual = null
         client = OwrxClient(this).also { it.connect(lastUrl) }
     }
 
@@ -204,6 +214,7 @@ object SdrEngine : OwrxClient.Callbacks {
                 }
                 _state.update { it.copy(bookmarks = list.sortedBy { b -> b.freq }) }
             }
+            "metadata" -> msg.optJSONObject("value")?.let(::onMeta)
             "smeter" -> {
                 val v = msg.optDouble("value", 0.0)
                 if (v > 0) _state.update { it.copy(smeterDb = (10 * log10(v)).toFloat()) }
@@ -253,6 +264,7 @@ object SdrEngine : OwrxClient.Callbacks {
             _state.update { it.copy(mode = demod, lowCut = lo, highCut = hi, offset = clampOffset(off, it.sampRate), squelch = sq) }
             resetView()
             sendDemod()
+            resetDigital()
             client?.send(JSONObject().put("type", "dspcontrol").put("action", "start"))
             started = true
         } else {
@@ -261,6 +273,65 @@ object SdrEngine : OwrxClient.Callbacks {
             _state.update { it.copy(offset = clampOffset(it.offset, it.sampRate)) }
             if (s.sampRate != _state.value.sampRate) resetView()
         }
+    }
+
+    // ── modi digitali: metadati e timeslot DMR ──────────────────────────────
+    /** Scelta manuale del timeslot (1 o 2): annulla la scelta automatica finché non cambia canale o modo. */
+    private var dmrManual: Int? = null
+
+    private fun onMeta(v: JSONObject) {
+        val proto = v.optString("protocol").uppercase()
+        val slot = if (proto == "DMR") (v.optString("slot").toIntOrNull() ?: 0).coerceIn(0, 1) else 0
+        fun str(o: JSONObject?, k: String): String? {
+            val t = o?.opt(k)?.toString()?.trim().orEmpty()
+            return t.takeIf { it.isNotEmpty() && it != "null" }
+        }
+        val add = v.optJSONObject("additional")
+        val name = listOfNotNull(str(add, "callsign"), str(add, "fname") ?: str(add, "name"))
+        val who = if (name.isNotEmpty()) name.joinToString(" ")
+            else str(v, "source") ?: str(v, "ourcall") ?: str(v, "callsign")
+        val target = str(v, "target_name") ?: str(v, "room") ?: str(v, "target") ?: str(v, "destination") ?: str(v, "yourcall")
+        val where = when {
+            target == null -> null
+            proto == "DMR" && str(v, "target_name") == null ->
+                if (v.optString("type") == "direct") "ID $target" else "TG $target"
+            else -> target
+        }
+        _state.update { st ->
+            val m = st.meta.toMutableMap()
+            if (who == null && where == null) m.remove(slot) else m[slot] = SlotMeta(who.orEmpty(), where.orEmpty())
+            st.copy(meta = m)
+        }
+        updateDmrFilter()
+    }
+
+    /** DMR: ascolta il timeslot che modula; se modulano entrambi solo TS2; se nessuno, entrambi (per accorgersi di chi inizia). */
+    private fun updateDmrFilter() {
+        val s = _state.value
+        if (s.mode != "dmr") return
+        val active = s.meta.keys
+        val want = dmrManual ?: when {
+            active.isEmpty() -> 3
+            active.size == 1 -> if (0 in active) 1 else 2
+            else -> 2
+        }
+        if (want != s.dmrFilter) {
+            _state.update { it.copy(dmrFilter = want) }
+            sendParams("dmr_filter" to want)
+        }
+    }
+
+    /** Tasto TS1/TS2: passa all'altro timeslot e lo mantiene finché non cambia canale o modo. */
+    fun toggleDmrSlot() {
+        dmrManual = if (_state.value.dmrPlaying == 0) 2 else 1
+        updateDmrFilter()
+    }
+
+    /** Nuovo canale o modo: dimentica i metadati e la scelta del timeslot, ascolta entrambi gli slot. */
+    private fun resetDigital() {
+        dmrManual = null
+        _state.update { it.copy(meta = emptyMap(), dmrFilter = 3) }
+        if (_state.value.mode == "dmr") sendParams("dmr_filter" to 3)
     }
 
     private fun bandpassFor(mode: String, info: ModeInfo?): Pair<Int, Int> {
@@ -297,7 +368,10 @@ object SdrEngine : OwrxClient.Callbacks {
         val s = _state.value
         if (s.sampRate <= 0) return
         val off = clampOffset(freqHz - s.centerFreq, s.sampRate)
-        _state.update { it.copy(offset = off) }
+        if (off != s.offset) {
+            _state.update { it.copy(offset = off) }
+            resetDigital()
+        }
         val now = System.currentTimeMillis()
         if (final || now - lastTuneSent > 60) {
             lastTuneSent = now
@@ -327,6 +401,7 @@ object SdrEngine : OwrxClient.Callbacks {
         val off = clampOffset(b.freq - s.centerFreq, s.sampRate)
         _state.update { it.copy(mode = if (known) demod else it.mode, lowCut = lo, highCut = hi, offset = off) }
         sendParams("mod" to _state.value.mode, "low_cut" to lo, "high_cut" to hi, "offset_freq" to off.toLong())
+        resetDigital()
         // porta in vista la frequenza se è fuori dalla finestra di zoom
         val v = _view.value
         if (v.span > 0 && (b.freq < v.start || b.freq > v.start + v.span)) setView(b.freq - v.span / 2, v.span)
@@ -338,6 +413,7 @@ object SdrEngine : OwrxClient.Callbacks {
         val (lo, hi) = bandpassFor(id, info)
         _state.update { it.copy(mode = id, lowCut = lo, highCut = hi) }
         sendParams("mod" to id, "low_cut" to lo, "high_cut" to hi)
+        resetDigital()
     }
 
     fun setBandwidth(low: Int, high: Int) {

@@ -83,6 +83,7 @@ import androidx.compose.ui.unit.sp
 import it.iu2tzo.stupisdr.Link
 import it.iu2tzo.stupisdr.Palette
 import it.iu2tzo.stupisdr.SavedServer
+import it.iu2tzo.stupisdr.RxState
 import it.iu2tzo.stupisdr.SdrEngine
 import it.iu2tzo.stupisdr.ServerStore
 import java.util.Locale
@@ -281,28 +282,10 @@ fun ReceiverScreen() {
                                 Text("  ▾")
                             }
                         if (st.bookmarks.isNotEmpty())
-                            Box(Modifier.weight(1f)) {
-                                FilledTonalButton(onClick = { bookmarks = true }, modifier = Modifier.fillMaxWidth()) {
-                                    Text("Bookmark (${st.bookmarks.size})", maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                                    Text("  ▾")
-                                }
-                                DropdownMenu(expanded = bookmarks, onDismissRequest = { bookmarks = false },
-                                    modifier = Modifier.heightIn(max = 420.dp)) {
-                                    st.bookmarks.forEach { b ->
-                                        DropdownMenuItem(
-                                            text = {
-                                                Column {
-                                                    Text(b.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                                    Text(ServiceFmt.mhz(b.freq) + " · " + b.mod.uppercase(),
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                                }
-                                            },
-                                            onClick = { SdrEngine.tuneBookmark(b); bookmarks = false },
-                                        )
-                                    }
-                                }
+                            FilledTonalButton(onClick = { bookmarks = true }, modifier = Modifier.weight(1f)) {
+                                Text("Bookmark (${st.bookmarks.size})", maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                                Text("  ▾")
                             }
                     }
                 }
@@ -323,6 +306,9 @@ fun ReceiverScreen() {
                     }
                 }
 
+                // ── modi digitali: TG/room e chi modula (per DMR anche TS1/TS2) ──
+                if (st.mode in DIGITAL_VOICE) DigitalRow(st)
+
                 // ── spettro e cascata ───────────────────────────────────
                 Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp)
                     .androidxClip(RoundedCornerShape(20.dp))) {
@@ -339,7 +325,31 @@ fun ReceiverScreen() {
 
     if (sheet) SettingsSheet { sheet = false }
     if (profiles) ProfileSheet { profiles = false }
+    if (bookmarks) BookmarkSheet { bookmarks = false }
     if (freqDialog) FrequencyDialog(st.freq) { freqDialog = false }
+}
+
+private val DIGITAL_VOICE = setOf("dmr", "dstar", "nxdn", "ysf", "p25", "m17")
+
+/** Riga dei modi digitali: TG/room e nome di chi modula; per DMR a fianco il tasto per scegliere TS1/TS2. */
+@Composable
+private fun DigitalRow(st: RxState) {
+    // DMR: mostra lo slot riprodotto; con filtro "entrambi" e un solo slot attivo, quello attivo
+    val m = if (st.mode == "dmr") (st.meta[st.dmrPlaying] ?: st.meta.values.firstOrNull()) else st.meta.values.firstOrNull()
+    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            if (m == null) Text("In attesa…", style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            else {
+                if (m.where.isNotBlank()) Text(m.where, style = MaterialTheme.typography.titleMedium, maxLines = 1,
+                    overflow = TextOverflow.Ellipsis)
+                if (m.who.isNotBlank()) Text(m.who, style = MaterialTheme.typography.bodyMedium, maxLines = 1,
+                    overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        if (st.mode == "dmr")
+            FilledTonalButton(onClick = { SdrEngine.toggleDmrSlot() }) { Text("TS${st.dmrPlaying + 1}") }
+    }
 }
 
 @Composable
@@ -474,6 +484,28 @@ private fun ProfileSheet(onDismiss: () -> Unit) {
                         headlineContent = { Text(p.name) },
                         modifier = Modifier.clickableNoRipple { SdrEngine.selectProfile(p.id); onDismiss() },
                         trailingContent = { if (p.id == st.profileId) Text("●", color = MaterialTheme.colorScheme.primary) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun BookmarkSheet(onDismiss: () -> Unit) {
+    val st by SdrEngine.state.collectAsState()
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(Modifier.padding(bottom = 32.dp).navigationBarsPadding()) {
+            Text("Bookmark del server", style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
+            LazyColumn {
+                items(st.bookmarks) { b ->
+                    ListItem(
+                        headlineContent = { Text(b.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        supportingContent = { Text(ServiceFmt.mhz(b.freq) + " · " + b.mod.uppercase()) },
+                        modifier = Modifier.clickableNoRipple { SdrEngine.tuneBookmark(b); onDismiss() },
+                        trailingContent = { if (Math.abs(b.freq - st.freq) < 1.0) Text("●", color = MaterialTheme.colorScheme.primary) },
                     )
                 }
             }
