@@ -39,7 +39,7 @@ Funzioni della versione attuale:
 - profili del ricevitore (cambio profilo del server) e menu a tendina con tutti i **bookmark** del server (tocco = frequenza e modulazione del bookmark);
 - tema Sistema / Chiaro / Scuro;
 - numero di versione e data di compilazione nelle impostazioni;
-- **in sviluppo (0.2): integrazione con Android Auto**: pagina 1 con l'elenco dei server; pagina 2 con logo, nome del server, frequenza (MHz o kHz), modulazione e tasti Bookmark e Impostazioni; pagina 3 con frequenza manuale (solo a veicolo fermo), passo di sintonia, profilo e Disconnetti il server. Dopo ogni scelta si torna alla pagina 2 (dopo la disconnessione alla pagina 1). Con i template di Android Auto i controlli sono quelli consentiti dalla libreria Car App (nessuna gauge o cursore libero). Sperimentale: da provare su auto reale.
+- **in sviluppo (0.2): integrazione con Android Auto**: pagina 1 con l'elenco dei server; pagina 2 con logo, nome del server, frequenza (MHz o kHz), modulazione, nome del bookmark (se la frequenza coincide) e profilo, e tasti Bookmark e Impostazioni; pagina 3 con frequenza manuale e passo di sintonia (solo a veicolo fermo), profilo e Disconnetti il server. Dopo ogni scelta si torna alla pagina 2 (dopo la disconnessione alla pagina 1). Con i template di Android Auto i controlli sono quelli consentiti dalla libreria Car App (nessuna gauge o cursore libero). Sperimentale: da provare su auto reale.
 
 Lingua dell'interfaccia: italiano.
 
@@ -228,7 +228,7 @@ Features of the current version:
 - receiver profiles (server profile change) and a drop-down menu with all the server's **bookmarks** (tap = the bookmark's frequency and modulation);
 - System / Light / Dark theme;
 - version number and build date in the settings;
-- **in development (0.2): Android Auto integration**: page 1 with the list of servers; page 2 with logo, server name, frequency (MHz or kHz), modulation and Bookmark and Settings buttons; page 3 with manual frequency (only when the vehicle is stopped), tuning step, profile and Disconnect the server. After each choice the app returns to page 2 (after disconnecting, to page 1). With Android Auto templates the controls are those allowed by the Car App library (no free-form gauge or slider). Experimental: still to be tested on a real car.
+- **in development (0.2): Android Auto integration**: page 1 with the list of servers; page 2 with logo, server name, frequency (MHz or kHz), modulation, bookmark name (if the frequency matches) and profile, and Bookmark and Settings buttons; page 3 with manual frequency and tuning step (only when the vehicle is stopped), profile and Disconnect the server. After each choice the app returns to page 2 (after disconnecting, to page 1). With Android Auto templates the controls are those allowed by the Car App library (no free-form gauge or slider). Experimental: still to be tested on a real car.
 
 Interface language: Italian.
 

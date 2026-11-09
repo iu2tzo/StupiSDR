@@ -52,7 +52,7 @@ class CarMainScreen(ctx: CarContext) : Screen(ctx) {
                 // Aggiornamento solo per cambiamenti veri (frequenza, modo, profilo, collegamento...).
                 scope.launch {
                     SdrEngine.state
-                        .map { s -> listOf(s.link, s.error, s.serverName, Math.round(s.freq), s.mode) }
+                        .map { s -> listOf(s.link, s.error, s.serverName, Math.round(s.freq), s.mode, s.profileId, s.bookmarks.size) }
                         .distinctUntilChanged()
                         .drop(1)
                         .collect { invalidate() }
@@ -92,9 +92,13 @@ class CarMainScreen(ctx: CarContext) : Screen(ctx) {
             Link.Connecting -> s.error ?: "Connessione…"
             else -> s.error ?: "Errore di connessione"
         }
+        // bookmark "selezionato" = quello alla frequenza attuale
+        val bookmark = s.bookmarks.firstOrNull { Math.abs(it.freq - s.freq) < 1.0 }
         val pane = Pane.Builder()
             .addRow(Row.Builder().setTitle(freqText(s.freq)).build())
             .addRow(Row.Builder().setTitle(s.mode.uppercase()).build())
+            .addRow(Row.Builder().setTitle(bookmark?.name ?: "Nessun bookmark")
+                .addText("Profilo: " + (s.profiles.firstOrNull { it.id == s.profileId }?.name ?: "—")).build())
             .addAction(Action.Builder().setTitle("Bookmark")
                 .setOnClickListener { screenManager.push(BookmarkScreen(carContext)) }.build())
             .addAction(Action.Builder().setTitle("Impostazioni")
@@ -116,8 +120,8 @@ class SettingsScreen(ctx: CarContext) : Screen(ctx) {
             .addItem(Row.Builder().setTitle("Frequenza").addText(freqText(s.freq) + " · solo a veicolo fermo")
                 .setOnClickListener(ParkedOnlyOnClickListener.create { screenManager.push(FrequencyScreen(carContext)) })
                 .build())
-            .addItem(Row.Builder().setTitle("Passo di sintonia").addText(stepText(s.step))
-                .setOnClickListener { screenManager.push(StepScreen(carContext)) }.build())
+            .addItem(Row.Builder().setTitle("Passo di sintonia").addText(stepText(s.step) + " · solo a veicolo fermo")
+                .setOnClickListener(ParkedOnlyOnClickListener.create { screenManager.push(StepScreen(carContext)) }).build())
             .addItem(Row.Builder().setTitle("Profilo").addText(profileName)
                 .setOnClickListener { screenManager.push(ProfileScreen(carContext)) }.build())
             .addItem(Row.Builder().setTitle("Disconnetti il server")
