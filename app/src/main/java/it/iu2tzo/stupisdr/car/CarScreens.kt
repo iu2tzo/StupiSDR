@@ -10,7 +10,9 @@ import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.MessageTemplate
 import androidx.car.app.model.Pane
 import androidx.car.app.model.PaneTemplate
+import androidx.car.app.model.ParkedOnlyOnClickListener
 import androidx.car.app.model.Row
+import androidx.car.app.model.SearchTemplate
 import androidx.car.app.model.Template
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
@@ -22,35 +24,24 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.util.Locale
 
-/** Frequenza come 145.737.500 (Hz con punti). */
-internal fun dottedHz(hz: Double): String {
-    val s = Math.round(hz).toString().padStart(7, '0')
-    return s.reversed().chunked(3).joinToString(".").reversed()
-}
-
-internal fun stepText(hz: Int) = if (hz >= 1000) "${hz / 1000.0}".removeSuffix(".0") + " kHz" else "$hz Hz"
-
-/** Barra a 20 segmenti, scala -120...-30 dB come nell'app, con il valore in dB. */
-internal fun gaugeBar(db: Float): String {
-    val n = (((db + 120f) / 90f) * 20f).toInt().coerceIn(0, 20)
-    return "▰".repeat(n) + "▱".repeat(20 - n)
+/** Frequenza in MHz (da 1 MHz in su) oppure in kHz. */
+internal fun freqText(hz: Double): String {
+    val mhz = hz / 1e6
+    return if (mhz >= 1) String.format(Locale.US, "%.4f MHz", mhz) else String.format(Locale.US, "%.2f kHz", hz / 1e3)
 }
 
 private fun limit(ctx: CarContext, type: Int, fallback: Int = 6): Int =
     runCatching { ctx.getCarService(ConstraintManager::class.java).getContentLimit(type) }.getOrDefault(fallback)
 
 /**
- * Schermata principale (pannello): titolo con server e stato, frequenza, modulazione con S-meter (dB e barra),
- * tasti - e + (frequenza) e tasto Impostazioni (elenco: profilo, bookmark, passo, disconnetti).
- * Senza connessione mostra l'elenco dei server salvati.
+ * Pagina 1: elenco dei server (nessuna connessione). Pagina 2 (collegato): logo, server, frequenza,
+ * modulazione e tasti Bookmark e Impostazioni.
  */
 class CarMainScreen(ctx: CarContext) : Screen(ctx) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -58,25 +49,13 @@ class CarMainScreen(ctx: CarContext) : Screen(ctx) {
     init {
         lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
-                // Cambiamenti veri (frequenza, modo, profilo, passo, collegamento...): aggiornamento subito.
+                // Aggiornamento solo per cambiamenti veri (frequenza, modo, profilo, collegamento...).
                 scope.launch {
                     SdrEngine.state
-                        .map { s ->
-                            listOf(s.link, s.error, s.serverName, s.serverVersion, Math.round(s.freq), s.mode,
-                                s.profileId, s.profiles.size, s.bookmarks.size, s.step)
-                        }
+                        .map { s -> listOf(s.link, s.error, s.serverName, Math.round(s.freq), s.mode) }
                         .distinctUntilChanged()
                         .drop(1)
                         .collect { invalidate() }
-                }
-                // S-meter: aggiornato al massimo ogni 3 secondi e solo se cambia di almeno 2 dB (meno rinfreschi).
-                scope.launch {
-                    var shown = Math.round(SdrEngine.state.value.smeterDb / 2f)
-                    while (true) {
-                        delay(3000)
-                        val now = Math.round(SdrEngine.state.value.smeterDb / 2f)
-                        if (now != shown) { shown = now; invalidate() }
-                    }
                 }
             }
 
@@ -105,74 +84,84 @@ class CarMainScreen(ctx: CarContext) : Screen(ctx) {
             .setTitle("StupiSDR · scegli un server").setHeaderAction(Action.APP_ICON).build()
     }
 
-    // ── ricevitore: solo informazioni e tasti -/+; il resto è nelle Impostazioni ─────────────
+    // ── pagina 2: ricevitore ─────────────────────────────────────────────────
     private fun receiverTemplate(s: RxState): Template {
+        val name = s.serverName.ifBlank { s.serverUrl }
         val status = when (s.link) {
-            Link.Connected -> "Connesso"
+            Link.Connected -> null
             Link.Connecting -> s.error ?: "Connessione…"
             else -> s.error ?: "Errore di connessione"
         }
         val pane = Pane.Builder()
-            // frequenza
-            .addRow(Row.Builder().setTitle(dottedHz(s.freq) + " MHz").build())
-            // modulazione, valore in dB e barra S-meter
-            .addRow(Row.Builder().setTitle(s.mode.uppercase() + "  ·  " + String.format(Locale.US, "%.0f dB", s.smeterDb))
-                .addText(gaugeBar(s.smeterDb)).build())
-            // tasti - e + (frequenza, secondo il passo impostato)
-            .addAction(Action.Builder().setTitle("−  ${stepText(s.step)}")
-                .setOnClickListener { val c = SdrEngine.state.value; SdrEngine.tuneTo(c.freq - c.step) }.build())
-            .addAction(Action.Builder().setTitle("+  ${stepText(s.step)}")
-                .setOnClickListener { val c = SdrEngine.state.value; SdrEngine.tuneTo(c.freq + c.step) }.build())
+            .addRow(Row.Builder().setTitle(freqText(s.freq)).build())
+            .addRow(Row.Builder().setTitle(s.mode.uppercase()).build())
+            .addAction(Action.Builder().setTitle("Bookmark")
+                .setOnClickListener { screenManager.push(BookmarkScreen(carContext)) }.build())
+            .addAction(Action.Builder().setTitle("Impostazioni")
+                .setOnClickListener { screenManager.push(SettingsScreen(carContext)) }.build())
             .build()
         return PaneTemplate.Builder(pane)
-            .setTitle("${s.serverName.ifBlank { s.serverUrl }} · $status")
+            .setTitle(if (status == null) name else "$name · $status")
             .setHeaderAction(Action.APP_ICON)
-            .setActionStrip(ActionStrip.Builder()
-                .addAction(Action.Builder().setTitle("Impostazioni")
-                    .setOnClickListener { screenManager.push(SettingsScreen(carContext)) }.build())
-                .build())
             .build()
     }
 }
 
-/** Impostazioni: profilo, bookmark, passo di sintonia, disconnessione. */
+/** Pagina 3: frequenza manuale (solo a veicolo fermo), passo di sintonia, profilo, disconnessione. */
 class SettingsScreen(ctx: CarContext) : Screen(ctx) {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-
-    init {
-        lifecycle.addObserver(object : DefaultLifecycleObserver {
-            override fun onStart(owner: LifecycleOwner) {
-                scope.launch {
-                    SdrEngine.state
-                        .map { s -> listOf(s.link, s.profileId, s.profiles.size, s.bookmarks.size, s.step) }
-                        .distinctUntilChanged()
-                        .drop(1)
-                        .collect { invalidate() }
-                }
-            }
-
-            override fun onDestroy(owner: LifecycleOwner) { scope.cancel() }
-        })
-    }
-
     override fun onGetTemplate(): Template {
         val s = SdrEngine.state.value
         val profileName = s.profiles.firstOrNull { it.id == s.profileId }?.name ?: "—"
         val list = ItemList.Builder()
+            .addItem(Row.Builder().setTitle("Frequenza").addText(freqText(s.freq) + " · solo a veicolo fermo")
+                .setOnClickListener(ParkedOnlyOnClickListener.create { screenManager.push(FrequencyScreen(carContext)) })
+                .build())
+            .addItem(Row.Builder().setTitle("Passo di sintonia").addText(stepText(s.step))
+                .setOnClickListener { screenManager.push(StepScreen(carContext)) }.build())
             .addItem(Row.Builder().setTitle("Profilo").addText(profileName)
                 .setOnClickListener { screenManager.push(ProfileScreen(carContext)) }.build())
-            .addItem(Row.Builder().setTitle("Bookmark").addText("${s.bookmarks.size} sul server")
-                .setOnClickListener { screenManager.push(BookmarkScreen(carContext)) }.build())
-            .addItem(Row.Builder().setTitle("Passo di sintonia").addText(stepText(s.step) + " · tocca per cambiare")
-                .setOnClickListener {
-                    val st = SdrEngine.steps
-                    SdrEngine.setStep(st[(st.indexOf(SdrEngine.state.value.step) + 1) % st.size])
-                }.build())
             .addItem(Row.Builder().setTitle("Disconnetti il server")
                 .setOnClickListener { SdrEngine.disconnect(); screenManager.popToRoot() }.build())
             .build()
         return ListTemplate.Builder().setSingleList(list).setTitle("Impostazioni")
             .setHeaderAction(Action.BACK).build()
+    }
+}
+
+internal fun stepText(hz: Int) = if (hz >= 1000) "${hz / 1000.0}".removeSuffix(".0") + " kHz" else "$hz Hz"
+
+/** Elenco dei passi di sintonia: la scelta torna alla pagina 2. */
+class StepScreen(ctx: CarContext) : Screen(ctx) {
+    override fun onGetTemplate(): Template {
+        val cur = SdrEngine.state.value.step
+        val list = ItemList.Builder()
+        SdrEngine.steps.forEach { st ->
+            list.addItem(Row.Builder().setTitle(stepText(st) + if (st == cur) "  ✓" else "")
+                .setOnClickListener { SdrEngine.setStep(st); screenManager.popToRoot() }.build())
+        }
+        return ListTemplate.Builder().setSingleList(list.build()).setTitle("Passo di sintonia")
+            .setHeaderAction(Action.BACK).build()
+    }
+}
+
+/**
+ * Inserimento manuale della frequenza con la tastiera dell'auto: sotto 1000 è MHz (es. 145.5),
+ * da 1000 in su è kHz (es. 7100). Dopo l'invio torna alla pagina 2.
+ */
+class FrequencyScreen(ctx: CarContext) : Screen(ctx) {
+    override fun onGetTemplate(): Template {
+        val callback = object : SearchTemplate.SearchCallback {
+            override fun onSearchTextChanged(searchText: String) {}
+            override fun onSearchSubmitted(searchText: String) {
+                val v = searchText.trim().replace(',', '.').toDoubleOrNull()
+                if (v != null && v > 0) {
+                    SdrEngine.tuneTo(if (v < 1000) v * 1e6 else v * 1e3)
+                    screenManager.popToRoot()
+                }
+            }
+        }
+        return SearchTemplate.Builder(callback).setSearchHint("MHz (145.5) o kHz (7100)")
+            .setShowKeyboardByDefault(true).setHeaderAction(Action.BACK).build()
     }
 }
 
@@ -183,7 +172,7 @@ class ProfileScreen(ctx: CarContext) : Screen(ctx) {
         val list = ItemList.Builder()
         s.profiles.take(limit(carContext, ConstraintManager.CONTENT_LIMIT_TYPE_LIST)).forEach { p ->
             list.addItem(Row.Builder().setTitle(p.name + if (p.id == s.profileId) "  ✓" else "")
-                .setOnClickListener { SdrEngine.selectProfile(p.id); screenManager.pop() }.build())
+                .setOnClickListener { SdrEngine.selectProfile(p.id); screenManager.popToRoot() }.build())
         }
         if (s.profiles.isEmpty()) list.setNoItemsMessage("Nessun profilo disponibile")
         return ListTemplate.Builder().setSingleList(list.build()).setTitle("Profilo")
@@ -199,7 +188,7 @@ class BookmarkScreen(ctx: CarContext) : Screen(ctx) {
         s.bookmarks.take(limit(carContext, ConstraintManager.CONTENT_LIMIT_TYPE_LIST)).forEach { b ->
             list.addItem(Row.Builder().setTitle(b.name)
                 .addText(String.format(Locale.US, "%.4f MHz · %s", b.freq / 1e6, b.mod.uppercase()))
-                .setOnClickListener { SdrEngine.tuneBookmark(b); screenManager.pop() }.build())
+                .setOnClickListener { SdrEngine.tuneBookmark(b); screenManager.popToRoot() }.build())
         }
         if (s.bookmarks.isEmpty()) list.setNoItemsMessage("Nessun bookmark sul server")
         return ListTemplate.Builder().setSingleList(list.build()).setTitle("Bookmark")

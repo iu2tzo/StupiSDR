@@ -39,7 +39,7 @@ Funzioni della versione attuale:
 - profili del ricevitore (cambio profilo del server) e menu a tendina con tutti i **bookmark** del server (tocco = frequenza e modulazione del bookmark);
 - tema Sistema / Chiaro / Scuro;
 - numero di versione e data di compilazione nelle impostazioni;
-- **in sviluppo (0.2): integrazione con Android Auto**: pagina con nome del server e stato, frequenza, modulazione con SNR (dB e barra) e tasti −/+ per la frequenza; il tasto Impostazioni apre l'elenco Profilo, Bookmark, Passo di sintonia e Disconnetti il server. Con i template di Android Auto i controlli sono quelli consentiti dalla libreria Car App (nessun cursore o menu a tendina libero), quindi la barra è testuale e le "tendine" sono elenchi. Provata sul Desktop Head Unit.
+- **in sviluppo (0.2): integrazione con Android Auto**: pagina 1 con l'elenco dei server; pagina 2 con logo, nome del server, frequenza (MHz o kHz), modulazione e tasti Bookmark e Impostazioni; pagina 3 con frequenza manuale (solo a veicolo fermo), passo di sintonia, profilo e Disconnetti il server. Dopo ogni scelta si torna alla pagina 2 (dopo la disconnessione alla pagina 1). Con i template di Android Auto i controlli sono quelli consentiti dalla libreria Car App (nessuna gauge o cursore libero). Sperimentale: da provare su auto reale.
 
 Lingua dell'interfaccia: italiano.
 
@@ -228,7 +228,7 @@ Features of the current version:
 - receiver profiles (server profile change) and a drop-down menu with all the server's **bookmarks** (tap = the bookmark's frequency and modulation);
 - System / Light / Dark theme;
 - version number and build date in the settings;
-- **in development (0.2): Android Auto integration**: page with server name and status, frequency, modulation with SNR (dB and bar) and −/+ buttons for the frequency; the Settings button opens the list Profile, Bookmark, Tuning step and Disconnect the server. With Android Auto templates the controls are those allowed by the Car App library (no free-form slider or drop-down), so the gauge is textual and the "drop-downs" are lists. Tested on the Desktop Head Unit.
+- **in development (0.2): Android Auto integration**: page 1 with the list of servers; page 2 with logo, server name, frequency (MHz or kHz), modulation and Bookmark and Settings buttons; page 3 with manual frequency (only when the vehicle is stopped), tuning step, profile and Disconnect the server. After each choice the app returns to page 2 (after disconnecting, to page 1). With Android Auto templates the controls are those allowed by the Car App library (no free-form gauge or slider). Experimental: still to be tested on a real car.
 
 Interface language: Italian.
 
