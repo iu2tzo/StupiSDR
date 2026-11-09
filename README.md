@@ -36,7 +36,7 @@ Funzioni della versione attuale:
 - audio in tempo reale (anche in background, a schermo spento, con servizio in primo piano, notifica e controlli multimediali);
 - sintonia: tocco sullo spettro o sulla cascata, trascinamento del cursore, pulsanti −/+, frequenza digitabile, passo configurabile (100 Hz … 25 kHz) a cui si agganciano i tocchi;
 - modi di demodulazione e larghezza di banda, squelch, volume;
-- profili del ricevitore (cambio profilo del server) e menu a tendina con tutti i **bookmark** del server (tocco = frequenza e modulazione del bookmark);
+- profili del ricevitore (cambio profilo del server) e foglio dal basso con tutti i **bookmark** del server (tocco = frequenza e modulazione del bookmark);
 - tema Sistema / Chiaro / Scuro;
 - numero di versione e data di compilazione nelle impostazioni;
 - **Modi digitali (DMR, D-Star, NXDN, YSF, P25, M17)**: sotto la frequenza una riga con TG o room e nome di chi modula; per DMR si ascolta il timeslot che modula (se modulano entrambi, TS2) e un tasto TS1/TS2 permette di cambiarlo. I bookmark si scelgono da un foglio che sale dal basso, come i profili.
@@ -51,7 +51,7 @@ Ultima versione rilasciata: **0.1** (`20261108.0.1`). Il progetto è giovane e s
 
 Provato su un Samsung Galaxy S8 (Android 9) con un server OpenWebRX+ sulla rete locale e con un server raggiunto in HTTPS: connessione, spettro, cascata, S-meter, avvio dell'audio, bookmark, aggancio al passo, tema scuro, uscita completa dell'app. Anche la build release (minificata e firmata) è stata provata sul telefono: si avvia, si connette e mostra spettro e bookmark.
 
-**Non ancora verificato:** funzionamento per molti minuti a schermo spento, audio udibile su tutti i tipi di flusso (HD mono/stereo), Android 14–16, cambio profilo dal menu. Non esistono ancora test automatici.
+**Non ancora verificato:** funzionamento per molti minuti a schermo spento, audio udibile su tutti i tipi di flusso (HD mono/stereo), Android 14–16, audio con Android Auto collegato in auto (richiesto il focus audio), traffico DMR reale (nomi e TG) e pagina Android Auto in auto. Non esistono ancora test automatici.
 
 <a id="it-creato"></a>
 ## 3. Come è stato creato
@@ -157,7 +157,7 @@ In alternativa si può aprire la cartella in **Android Studio** e premere *Run*.
 ## 8. Come funziona
 
 - **Protocollo:** un solo WebSocket (`http` → `ws`, `https` → `wss`, percorso `/ws/`). Handshake testuale `SERVER DE CLIENT client=stupisdr type=receiver`, poi messaggi JSON (configurazione, profili, modi, bookmark, S-meter, errori) e frame binari: FFT (compressi con ADPCM o `float32`) e audio (mono 12 kHz, HD mono 48 kHz, HD stereo, con ADPCM).
-- **Comandi inviati:** `connectionproperties`, `dspcontrol` (frequenza di offset, modulazione, bande passanti, squelch) e `selectprofile`.
+- **Comandi inviati:** `connectionproperties`, `dspcontrol` (frequenza di offset, modulazione, bande passanti, squelch) e `selectprofile`. Al cambio profilo il server invia centro e profilo in messaggi separati (e `samp_rate` solo se cambia): a ogni nuovo centro o larghezza la cascata e la vista vengono azzerate e la frequenza di partenza viene ricalcolata.
 - **Spettro e cascata:** il server invia l'FFT dell'intero profilo (centro ± metà della frequenza di campionamento); zoom e scorrimento avvengono sul client. La cascata è un buffer circolare in `Bitmap` (512 righe, fino a 4096 colonne) con soglia di rumore automatica (20° percentile mediato nel tempo).
 - **Motore:** `SdrEngine` è un singleton che espone lo stato come `StateFlow` e invia i comandi; si riconnette fino a cinque volte con attesa crescente.
 - **Background:** `ReceiverService` è un servizio in primo piano di tipo `mediaPlayback` con `MediaSession`, notifica con azione "Disconnetti", wake lock parziale e Wi-Fi lock. Su telefoni con gestione batteria aggressiva può servire disattivare l'ottimizzazione batteria per l'app.
@@ -226,7 +226,7 @@ Features of the current version:
 - real-time audio (also in the background, with the screen off, through a foreground service, a notification and media controls);
 - tuning: tap on the spectrum or on the waterfall, dragging the cursor, −/+ buttons, typed frequency, configurable step (100 Hz … 25 kHz) to which taps snap;
 - demodulation modes and bandwidth, squelch, volume;
-- receiver profiles (server profile change) and a drop-down menu with all the server's **bookmarks** (tap = the bookmark's frequency and modulation);
+- receiver profiles (server profile change) and a bottom sheet with all the server's **bookmarks** (tap = the bookmark's frequency and modulation);
 - System / Light / Dark theme;
 - version number and build date in the settings;
 - **Digital modes (DMR, D-Star, NXDN, YSF, P25, M17)**: below the frequency a row with the TG or room and the name of who is transmitting; for DMR the timeslot that is transmitting is played (if both are, TS2) and a TS1/TS2 button switches it. Bookmarks are chosen from a bottom sheet, like profiles.
@@ -241,7 +241,7 @@ Latest released version: **0.1** (`20261108.0.1`). The project is young and expe
 
 Tested on a Samsung Galaxy S8 (Android 9) with an OpenWebRX+ server on the local network and with a server reached over HTTPS: connection, spectrum, waterfall, S-meter, audio start, bookmarks, snapping to the step, dark theme, complete exit of the app. The release build (minified and signed) was also tested on the phone: it starts, connects and shows the spectrum and bookmarks.
 
-**Not yet verified:** operation for many minutes with the screen off, audible audio on all stream types (HD mono/stereo), Android 14–16, profile change from the menu. There are no automated tests yet.
+**Not yet verified:** operation for many minutes with the screen off, audible audio on all stream types (HD mono/stereo), Android 14–16, audio with Android Auto connected in a car (audio focus is now requested), real DMR traffic (names and TGs) and the Android Auto page in a car. There are no automated tests yet.
 
 <a id="en-created"></a>
 ## 3. How it was created
@@ -347,7 +347,7 @@ Alternatively you can open the folder in **Android Studio** and press *Run*.
 ## 8. How it works
 
 - **Protocol:** a single WebSocket (`http` → `ws`, `https` → `wss`, path `/ws/`). Text handshake `SERVER DE CLIENT client=stupisdr type=receiver`, then JSON messages (configuration, profiles, modes, bookmarks, S-meter, errors) and binary frames: FFT (compressed with ADPCM or `float32`) and audio (mono 12 kHz, HD mono 48 kHz, HD stereo, with ADPCM).
-- **Commands sent:** `connectionproperties`, `dspcontrol` (offset frequency, modulation, passbands, squelch) and `selectprofile`.
+- **Commands sent:** `connectionproperties`, `dspcontrol` (offset frequency, modulation, passbands, squelch) and `selectprofile`. On a profile change the server sends the center and the profile in separate messages (and `samp_rate` only if it changes): at every new center or width the waterfall and the view are reset and the starting frequency is recomputed.
 - **Spectrum and waterfall:** the server sends the FFT of the whole profile (center ± half the sampling rate); zoom and panning happen on the client. The waterfall is a circular buffer in a `Bitmap` (512 rows, up to 4096 columns) with an automatic noise threshold (20th percentile averaged over time).
 - **Engine:** `SdrEngine` is a singleton that exposes the state as a `StateFlow` and sends the commands; it reconnects up to five times with increasing delay.
 - **Background:** `ReceiverService` is a foreground service of type `mediaPlayback` with `MediaSession`, a notification with a "Disconnect" action, a partial wake lock and a Wi-Fi lock. On phones with aggressive battery management it may be necessary to disable battery optimization for the app.
