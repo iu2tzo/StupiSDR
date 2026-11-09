@@ -30,6 +30,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.util.Locale
 
+internal val DIGITAL_VOICE = setOf("dmr", "dstar", "nxdn", "ysf", "p25", "m17")
+
 /** Frequenza in MHz (da 1 MHz in su) oppure in kHz. */
 internal fun freqText(hz: Double): String {
     val mhz = hz / 1e6
@@ -52,7 +54,7 @@ class CarMainScreen(ctx: CarContext) : Screen(ctx) {
                 // Aggiornamento solo per cambiamenti veri (frequenza, modo, profilo, collegamento...).
                 scope.launch {
                     SdrEngine.state
-                        .map { s -> listOf(s.link, s.error, s.serverName, Math.round(s.freq), s.mode, s.profileId, s.bookmarks.size) }
+                        .map { s -> listOf(s.link, s.error, s.serverName, Math.round(s.freq), s.mode, s.profileId, s.bookmarks.size, s.meta, s.dmrFilter) }
                         .distinctUntilChanged()
                         .drop(1)
                         .collect { invalidate() }
@@ -84,6 +86,21 @@ class CarMainScreen(ctx: CarContext) : Screen(ctx) {
             .setTitle("StupiSDR · scegli un server").setHeaderAction(Action.APP_ICON).build()
     }
 
+    /** Modulazione (+ TS in DMR) e, nei modi digitali, TG/room e nome di chi modula. */
+    private fun modeRow(s: RxState): Row {
+        val title = s.mode.uppercase() + if (s.mode == "dmr") "  ·  TS${s.dmrPlaying + 1}" else ""
+        val b = Row.Builder().setTitle(title)
+        if (s.mode in DIGITAL_VOICE) {
+            val m = if (s.mode == "dmr") (s.meta[s.dmrPlaying] ?: s.meta.values.firstOrNull()) else s.meta.values.firstOrNull()
+            if (m == null) b.addText("In attesa…")
+            else {
+                if (m.where.isNotBlank()) b.addText(m.where)
+                if (m.who.isNotBlank()) b.addText(m.who)
+            }
+        }
+        return b.build()
+    }
+
     // ── pagina 2: ricevitore ─────────────────────────────────────────────────
     private fun receiverTemplate(s: RxState): Template {
         val name = s.serverName.ifBlank { s.serverUrl }
@@ -96,7 +113,7 @@ class CarMainScreen(ctx: CarContext) : Screen(ctx) {
         val bookmark = s.bookmarks.firstOrNull { Math.abs(it.freq - s.freq) < 1.0 }
         val pane = Pane.Builder()
             .addRow(Row.Builder().setTitle(freqText(s.freq)).build())
-            .addRow(Row.Builder().setTitle(s.mode.uppercase()).build())
+            .addRow(modeRow(s))
             .addRow(Row.Builder().setTitle(bookmark?.name ?: "Nessun bookmark")
                 .addText("Profilo: " + (s.profiles.firstOrNull { it.id == s.profileId }?.name ?: "—")).build())
             .addAction(Action.Builder().setTitle("Bookmark")
@@ -122,6 +139,10 @@ class SettingsScreen(ctx: CarContext) : Screen(ctx) {
                 .build())
             .addItem(Row.Builder().setTitle("Passo di sintonia").addText(stepText(s.step) + " · solo a veicolo fermo")
                 .setOnClickListener(ParkedOnlyOnClickListener.create { screenManager.push(StepScreen(carContext)) }).build())
+            .also { b ->
+                if (s.mode == "dmr") b.addItem(Row.Builder().setTitle("Time slot").addText("TS${s.dmrPlaying + 1}")
+                    .setOnClickListener { screenManager.push(SlotScreen(carContext)) }.build())
+            }
             .addItem(Row.Builder().setTitle("Profilo").addText(profileName)
                 .setOnClickListener { screenManager.push(ProfileScreen(carContext)) }.build())
             .addItem(Row.Builder().setTitle("Disconnetti il server")
@@ -133,6 +154,18 @@ class SettingsScreen(ctx: CarContext) : Screen(ctx) {
 }
 
 internal fun stepText(hz: Int) = if (hz >= 1000) "${hz / 1000.0}".removeSuffix(".0") + " kHz" else "$hz Hz"
+
+/** Elenco dei time slot DMR: la scelta torna alla pagina 2. */
+class SlotScreen(ctx: CarContext) : Screen(ctx) {
+    override fun onGetTemplate(): Template {
+        val cur = SdrEngine.state.value.dmrPlaying + 1
+        val list = ItemList.Builder()
+        for (ts in 1..2) list.addItem(Row.Builder().setTitle("TS$ts" + if (ts == cur) "  ✓" else "")
+            .setOnClickListener { SdrEngine.setDmrSlot(ts); screenManager.popToRoot() }.build())
+        return ListTemplate.Builder().setSingleList(list.build()).setTitle("Time slot")
+            .setHeaderAction(Action.BACK).build()
+    }
+}
 
 /** Elenco dei passi di sintonia: la scelta torna alla pagina 2. */
 class StepScreen(ctx: CarContext) : Screen(ctx) {

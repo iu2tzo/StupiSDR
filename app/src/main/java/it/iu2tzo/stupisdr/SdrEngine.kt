@@ -321,6 +321,9 @@ object SdrEngine : OwrxClient.Callbacks {
         }
     }
 
+    /** Sceglie il timeslot DMR (1 o 2) e lo mantiene finché non cambia canale o modo. */
+    fun setDmrSlot(ts: Int) { dmrManual = ts.coerceIn(1, 2); updateDmrFilter() }
+
     /** Tasto TS1/TS2: passa all'altro timeslot e lo mantiene finché non cambia canale o modo. */
     fun toggleDmrSlot() {
         dmrManual = if (_state.value.dmrPlaying == 0) 2 else 1

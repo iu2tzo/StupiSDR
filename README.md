@@ -40,7 +40,7 @@ Funzioni della versione attuale:
 - tema Sistema / Chiaro / Scuro;
 - numero di versione e data di compilazione nelle impostazioni;
 - **Modi digitali (DMR, D-Star, NXDN, YSF, P25, M17)**: sotto la frequenza una riga con TG o room e nome di chi modula; per DMR si ascolta il timeslot che modula (se modulano entrambi, TS2) e un tasto TS1/TS2 permette di cambiarlo. I bookmark si scelgono da un foglio che sale dal basso, come i profili.
-- **in sviluppo (0.2): integrazione con Android Auto**: pagina 1 con l'elenco dei server; pagina 2 con logo, nome del server, frequenza (MHz o kHz), modulazione, nome del bookmark (se la frequenza coincide) e profilo, e tasti Bookmark e Impostazioni; pagina 3 con frequenza manuale e passo di sintonia (solo a veicolo fermo), profilo e Disconnetti il server. Dopo ogni scelta si torna alla pagina 2 (dopo la disconnessione alla pagina 1). Con i template di Android Auto i controlli sono quelli consentiti dalla libreria Car App (nessuna gauge o cursore libero). Sperimentale: da provare su auto reale.
+- **in sviluppo (0.2): integrazione con Android Auto**: pagina 1 con l'elenco dei server; pagina 2 con logo, nome del server, frequenza (MHz o kHz), modulazione (con TS in DMR, TG/room e nome di chi modula), nome del bookmark (se la frequenza coincide) e profilo, e tasti Bookmark e Impostazioni; pagina 3 con frequenza manuale e passo di sintonia (solo a veicolo fermo), time slot (solo DMR), profilo e Disconnetti il server. Dopo ogni scelta si torna alla pagina 2 (dopo la disconnessione alla pagina 1). Con i template di Android Auto i controlli sono quelli consentiti dalla libreria Car App (nessuna gauge o cursore libero). Sperimentale: da provare su auto reale.
 
 Lingua dell'interfaccia: italiano.
 
@@ -230,7 +230,7 @@ Features of the current version:
 - System / Light / Dark theme;
 - version number and build date in the settings;
 - **Digital modes (DMR, D-Star, NXDN, YSF, P25, M17)**: below the frequency a row with the TG or room and the name of who is transmitting; for DMR the timeslot that is transmitting is played (if both are, TS2) and a TS1/TS2 button switches it. Bookmarks are chosen from a bottom sheet, like profiles.
-- **in development (0.2): Android Auto integration**: page 1 with the list of servers; page 2 with logo, server name, frequency (MHz or kHz), modulation, bookmark name (if the frequency matches) and profile, and Bookmark and Settings buttons; page 3 with manual frequency and tuning step (only when the vehicle is stopped), profile and Disconnect the server. After each choice the app returns to page 2 (after disconnecting, to page 1). With Android Auto templates the controls are those allowed by the Car App library (no free-form gauge or slider). Experimental: still to be tested on a real car.
+- **in development (0.2): Android Auto integration**: page 1 with the list of servers; page 2 with logo, server name, frequency (MHz or kHz), modulation (with TS in DMR, TG/room and name of who is transmitting), bookmark name (if the frequency matches) and profile, and Bookmark and Settings buttons; page 3 with manual frequency and tuning step (only when the vehicle is stopped), time slot (DMR only), profile and Disconnect the server. After each choice the app returns to page 2 (after disconnecting, to page 1). With Android Auto templates the controls are those allowed by the Car App library (no free-form gauge or slider). Experimental: still to be tested on a real car.
 
 Interface language: Italian.
 
