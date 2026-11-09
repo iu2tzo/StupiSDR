@@ -235,9 +235,15 @@ object SdrEngine : OwrxClient.Callbacks {
         }
     }
 
+    /** Frequenza di partenza (Hz assoluti) indicata dal server col profilo: va riapplicata se il centro arriva dopo. */
+    private var pendingStart: Double? = null
+    /** Finestra in cui, dopo un cambio profilo, nuovi centro/larghezza ricalcolano offset e vista. */
+    private var settleUntil = 0L
+
     private fun onConfig(v: JSONObject) {
         val profileSwitch = v.has("profile_id") || v.has("sdr_id")
         val first = !started
+        val before = _state.value
         _state.update { s ->
             var n = s
             if (v.has("center_freq")) n = n.copy(centerFreq = v.optDouble("center_freq"))
@@ -248,6 +254,13 @@ object SdrEngine : OwrxClient.Callbacks {
             }
             n
         }
+        val after = _state.value
+        // il server manda centro, larghezza e profilo anche in messaggi separati e in ordine qualsiasi
+        val geometry = after.centerFreq != before.centerFreq || after.sampRate != before.sampRate
+        if (profileSwitch) pendingStart = null
+        if (v.has("start_freq")) pendingStart = v.optDouble("start_freq")
+        else if (v.has("start_offset_freq")) pendingStart = after.centerFreq + v.optDouble("start_offset_freq")
+        val now = System.currentTimeMillis()
         if (first || profileSwitch) {
             val s0 = _state.value
             var mode = if (v.has("start_mod")) v.optString("start_mod") else s0.mode
@@ -255,23 +268,25 @@ object SdrEngine : OwrxClient.Callbacks {
             val demod = info?.underlying ?: mode   // digimode → audio del demodulatore sottostante
             val di = s0.modes.firstOrNull { it.id == demod }
             val (lo, hi) = bandpassFor(demod, di)
-            val off = when {
-                v.has("start_offset_freq") -> v.optDouble("start_offset_freq")
-                v.has("start_freq") -> v.optDouble("start_freq") - s0.centerFreq
-                else -> 0.0
-            }
+            val off = pendingStart?.let { it - s0.centerFreq } ?: 0.0
             val sq = if (v.has("initial_squelch_level")) v.optInt("initial_squelch_level", -150) else s0.squelch
             _state.update { it.copy(mode = demod, lowCut = lo, highCut = hi, offset = clampOffset(off, it.sampRate), squelch = sq) }
+            waterfall.clear()
             resetView()
             sendDemod()
             resetDigital()
             client?.send(JSONObject().put("type", "dspcontrol").put("action", "start"))
             started = true
-        } else {
-            // solo variazioni del centro/larghezza: riadatta la finestra e l'offset
+            settleUntil = now + 5000
+        } else if (geometry) {
+            // nuovo centro/larghezza (anche da soli): le righe vecchie e la vista non valgono più
             val s = _state.value
-            _state.update { it.copy(offset = clampOffset(it.offset, it.sampRate)) }
-            if (s.sampRate != _state.value.sampRate) resetView()
+            val inSettle = now < settleUntil
+            val off = if (inSettle) (pendingStart?.let { it - s.centerFreq } ?: 0.0) else s.offset
+            _state.update { it.copy(offset = clampOffset(off, it.sampRate)) }
+            waterfall.clear()
+            resetView()
+            if (inSettle) sendParams("offset_freq" to _state.value.offset.toLong())
         }
     }
 
