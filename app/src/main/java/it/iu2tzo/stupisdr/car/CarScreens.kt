@@ -86,19 +86,22 @@ class CarMainScreen(ctx: CarContext) : Screen(ctx) {
             .setTitle("StupiSDR · scegli un server").setHeaderAction(Action.APP_ICON).build()
     }
 
-    /** Modulazione (+ TS in DMR) e, nei modi digitali, TG/room e nome di chi modula. */
-    private fun modeRow(s: RxState): Row {
-        val title = s.mode.uppercase() + if (s.mode == "dmr") "  ·  TS${s.dmrPlaying + 1}" else ""
-        val b = Row.Builder().setTitle(title)
+    /**
+     * Riga unica: titolo = frequenza + modulazione (in DMR anche TS); sotto, come testo normale, nei modi
+     * digitali TG/room e chi modula ("In attesa…" se nessuno), poi il profilo e il bookmark alla frequenza attuale.
+     */
+    private fun infoRow(s: RxState): Row {
+        val mode = s.mode.uppercase() + if (s.mode == "dmr") " · TS${s.dmrPlaying + 1}" else ""
+        val lines = ArrayList<String>()
         if (s.mode in DIGITAL_VOICE) {
             val m = if (s.mode == "dmr") (s.meta[s.dmrPlaying] ?: s.meta.values.firstOrNull()) else s.meta.values.firstOrNull()
-            if (m == null) b.addText("In attesa…")
-            else {
-                if (m.where.isNotBlank()) b.addText(m.where)
-                if (m.who.isNotBlank()) b.addText(m.who)
-            }
+            lines += if (m == null) "In attesa…" else listOf(m.where, m.who).filter { it.isNotBlank() }.joinToString(" · ").ifBlank { "In attesa…" }
         }
-        return b.build()
+        lines += "Profilo: " + (s.profiles.firstOrNull { it.id == s.profileId }?.name ?: "—")
+        // bookmark "selezionato" = quello alla frequenza attuale
+        lines += "Bookmark: " + (s.bookmarks.firstOrNull { Math.abs(it.freq - s.freq) < 1.0 }?.name ?: "Nessun bookmark")
+        // un solo testo con righe a capo: il numero di testi per riga è limitato dalla libreria
+        return Row.Builder().setTitle(freqText(s.freq) + " · " + mode).addText(lines.joinToString("\n")).build()
     }
 
     // ── pagina 2: ricevitore ─────────────────────────────────────────────────
@@ -109,13 +112,8 @@ class CarMainScreen(ctx: CarContext) : Screen(ctx) {
             Link.Connecting -> s.error ?: "Connessione…"
             else -> s.error ?: "Errore di connessione"
         }
-        // bookmark "selezionato" = quello alla frequenza attuale
-        val bookmark = s.bookmarks.firstOrNull { Math.abs(it.freq - s.freq) < 1.0 }
         val pane = Pane.Builder()
-            .addRow(Row.Builder().setTitle(freqText(s.freq)).build())
-            .addRow(modeRow(s))
-            .addRow(Row.Builder().setTitle(bookmark?.name ?: "Nessun bookmark")
-                .addText("Profilo: " + (s.profiles.firstOrNull { it.id == s.profileId }?.name ?: "—")).build())
+            .addRow(infoRow(s))
             .addAction(Action.Builder().setTitle("Bookmark")
                 .setOnClickListener { screenManager.push(BookmarkScreen(carContext)) }.build())
             .addAction(Action.Builder().setTitle("Impostazioni")
