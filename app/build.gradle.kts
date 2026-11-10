@@ -13,6 +13,9 @@ plugins {
 // riparte da 1 quando cambia la versione).
 val baseVersion = Properties().apply { rootProject.file("version.properties").inputStream().use { load(it) } }
     .getProperty("version").trim()
+// versionCode: Google Play richiede un numero crescente a ogni caricamento (chiave "code" di version.properties, da alzare a mano).
+val versionCodeProp = Properties().apply { rootProject.file("version.properties").inputStream().use { load(it) } }
+    .getProperty("code")?.trim()?.toIntOrNull() ?: 1
 val debugFile = rootProject.file("debug-build.properties")
 val debugProps = Properties().apply { if (debugFile.exists()) debugFile.inputStream().use { load(it) } }
 val debugN = if (debugProps.getProperty("version") == baseVersion) (debugProps.getProperty("n")?.toIntOrNull() ?: 1) else 1
@@ -32,7 +35,7 @@ android {
         applicationId = "it.iu2tzo.stupisdr"
         minSdk = 28          // ottimizzata per Android 16 (target 36); 28 permette di provarla su telefoni più vecchi
         targetSdk = 36
-        versionCode = 1
+        versionCode = versionCodeProp
         versionName = "$buildDate.$baseVersion"
     }
 
