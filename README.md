@@ -142,6 +142,14 @@ In alternativa si può aprire la cartella in **Android Studio** e premere *Run*.
 
 **Release:** `./gradlew :app:assembleRelease` produce un APK minificato (`isMinifyEnabled`). Per firmarlo serve un proprio keystore: crea il file `.DoNotDistribute/signing.properties` (non versionato) con le chiavi `storeFile`, `storePassword`, `keyAlias` e `keyPassword`; senza quel file l'APK release resta non firmato e non è installabile. Il keystore e le password non vanno mai versionati. L'APK firmato viene copiato in `.DoNotDistribute/apk/StupiSDR.<AAAAMMGG>.<versione>.apk`. Gli aggiornamenti si installano sopra una versione già presente solo se firmati con la stessa chiave (passando da una build debug a una release, o viceversa, bisogna disinstallare l'app).
 
+**Google Play (test interno) e Android Auto:** con la libreria Car App, in un'auto vera l'app deve risultare installata da Google Play (l'opzione *Origini sconosciute* di Android Auto non vale per questa libreria; sul Desktop Head Unit invece funziona la build di debug). Per provarla in auto si carica un **Android App Bundle** firmato nel *Test interno* della Play Console (richiede un account sviluppatore, 25 dollari una tantum; per il test interno non servono i 12 tester richiesti per test chiusi e produzione):
+
+```bash
+./gradlew :app:bundleRelease
+```
+
+L'AAB è in `app/build/outputs/bundle/release/app-release.aab` e viene copiato come `.DoNotDistribute/apk/StupiSDR.<AAAAMMGG>.<versione>.aab`. Ogni caricamento richiede un `versionCode` più alto: si alza la chiave `code` in `version.properties`. L'AAB viene firmato con la stessa chiave dell'APK release (che fa da chiave di caricamento con *Play App Signing*). Nella Console: *Test e rilascio → Test → Test interno*, lista tester con il proprio indirizzo Google, nuova release con l'AAB, poi il link di adesione da aprire sul telefono; prima va disinstallata l'app installata a mano (firma e installatore diversi). Per un'app pubblicata Google richiede anche privacy policy, dichiarazione sulla sicurezza dei dati, classificazione dei contenuti e la dichiarazione del servizio in primo piano (`FOREGROUND_SERVICE_MEDIA_PLAYBACK`).
+
 <a id="it-versione"></a>
 ## 7. Versionamento
 
@@ -149,7 +157,7 @@ In alternativa si può aprire la cartella in **Android Studio** e premere *Run*.
 - Le versioni **le decide l'autore**; gli assistenti possono solo proporle.
 - Il nome mostrato è **data di compilazione + versione**: `AAAAMMGG.versione`, per esempio `20261108.0.1`.
 - Le build di **debug** aggiungono il suffisso `d` seguito da un numero incrementale: `20261108.0.1d1`, `20261108.0.1d2` … Il numero riparte da 1 quando cambia la versione.
-- Il numero di versione si trova in `version.properties`; il contatore di debug in `debug-build.properties` (non versionato) e aumenta a ogni `assembleDebug` riuscito.
+- Il numero di versione si trova in `version.properties` (con la chiave `code` per il `versionCode` di Google Play); il contatore di debug in `debug-build.properties` (non versionato) e aumenta a ogni `assembleDebug` riuscito.
 - L'APK di debug viene copiato come `.DoNotDistribute/apk/StupiSDR.<versione>.apk`.
 - Le versioni **rilasciate** non hanno il suffisso `d`: ogni rilascio ha un tag Git (`v0.1`, `v0.2` …) e una release su GitHub con le novità in italiano e in inglese e l'APK firmato come allegato. Dopo un rilascio, la versione successiva è +0.1 con suffisso `d1`.
 - La versione è visibile nell'app, nella finestra *Impostazioni* (icona ingranaggio) della pagina dei server.
@@ -185,7 +193,7 @@ In alternativa si può aprire la cartella in **Android Studio** e premere *Run*.
 - Nessun cambio di centro / frequenza dell'SDR né cambio di SDR; nessun pannello per i decoder lato server (ADS-B, DAB, FT8, RDS, DMR …): i modi digitali usano il demodulatore sottostante.
 - S-meter in dB relativi (non calibrato in dBm / unità S).
 - Layout pensato per telefoni in verticale.
-- Android Auto: integrazione solo sperimentale (vedi sopra); l'elenco dei server abilitati a collegarsi (host validator) va ancora ristretto prima di una distribuzione pubblica.
+- Android Auto: integrazione sperimentale; in auto vera funziona solo con l'app installata da Google Play (vedi sezione 6); l'elenco dei server abilitati a collegarsi (host validator) va ancora ristretto prima di una distribuzione pubblica.
 - Interfaccia solo in italiano.
 
 <a id="it-terze"></a>
@@ -333,6 +341,14 @@ Alternatively you can open the folder in **Android Studio** and press *Run*.
 
 **Release:** `./gradlew :app:assembleRelease` produces a minified APK (`isMinifyEnabled`). To sign it you need your own keystore: create the file `.DoNotDistribute/signing.properties` (not versioned) with the keys `storeFile`, `storePassword`, `keyAlias` and `keyPassword`; without that file the release APK stays unsigned and cannot be installed. The keystore and the passwords must never be versioned. The signed APK is copied to `.DoNotDistribute/apk/StupiSDR.<YYYYMMDD>.<version>.apk`. Updates install over an existing version only if signed with the same key (when switching from a debug build to a release one, or vice versa, the app must be uninstalled).
 
+**Google Play (internal testing) and Android Auto:** with the Car App library, in a real car the app must appear as installed from Google Play (Android Auto's *Unknown sources* option does not apply to this library; on the Desktop Head Unit the debug build works instead). To try it in a car, upload a signed **Android App Bundle** to the Play Console *Internal testing* track (needs a developer account, 25 dollars one-off; internal testing does not need the 12 testers required for closed testing and production):
+
+```bash
+./gradlew :app:bundleRelease
+```
+
+The AAB is in `app/build/outputs/bundle/release/app-release.aab` and is copied as `.DoNotDistribute/apk/StupiSDR.<YYYYMMDD>.<version>.aab`. Every upload needs a higher `versionCode`: raise the `code` key in `version.properties`. The AAB is signed with the same key as the release APK (which acts as the upload key with *Play App Signing*). In the Console: *Test and release → Testing → Internal testing*, a tester list with your Google address, a new release with the AAB, then open the opt-in link on the phone; first uninstall the manually installed app (different signature and installer). For a published app Google also requires a privacy policy, the data safety declaration, the content rating and the foreground service declaration (`FOREGROUND_SERVICE_MEDIA_PLAYBACK`).
+
 <a id="en-version"></a>
 ## 7. Versioning
 
@@ -340,7 +356,7 @@ Alternatively you can open the folder in **Android Studio** and press *Run*.
 - Versions are **decided by the author**; assistants can only propose them.
 - The displayed name is **build date + version**: `YYYYMMDD.version`, for example `20261108.0.1`.
 - **Debug** builds add the suffix `d` followed by an incremental number: `20261108.0.1d1`, `20261108.0.1d2` … The number restarts at 1 when the version changes.
-- The version number is in `version.properties`; the debug counter is in `debug-build.properties` (not versioned) and increases at every successful `assembleDebug`.
+- The version number is in `version.properties` (with the `code` key for the Google Play `versionCode`); the debug counter is in `debug-build.properties` (not versioned) and increases at every successful `assembleDebug`.
 - The debug APK is copied as `.DoNotDistribute/apk/StupiSDR.<version>.apk`.
 - **Released** versions have no `d` suffix: every release has a Git tag (`v0.1`, `v0.2` …) and a GitHub release with the news in Italian and English and the signed APK attached. After a release, the next version is +0.1 with the `d1` suffix.
 - The version is visible in the app, in the *Settings* dialog (gear icon) of the servers page.
@@ -376,7 +392,7 @@ Alternatively you can open the folder in **Android Studio** and press *Run*.
 - No change of the SDR's center / frequency nor change of SDR; no panel for server-side decoders (ADS-B, DAB, FT8, RDS, DMR …): digital modes use the underlying demodulator.
 - S-meter in relative dB (not calibrated in dBm / S units).
 - Layout designed for phones in portrait.
-- Android Auto: experimental integration only (see above); the list of hosts allowed to connect (host validator) still has to be restricted before any public distribution.
+- Android Auto: experimental integration; in a real car it only works with the app installed from Google Play (see section 6); the list of hosts allowed to connect (host validator) still has to be restricted before any public distribution.
 - Interface in Italian only.
 
 <a id="en-third"></a>
