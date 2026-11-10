@@ -111,3 +111,12 @@ val namedReleaseApk = tasks.register<Copy>("namedReleaseApk") {
     rename { "StupiSDR." + buildDate + "." + baseVersion + ".apk" }
 }
 afterEvaluate { tasks.named("assembleRelease") { finalizedBy(namedReleaseApk) } }
+
+// Dopo bundleRelease l'AAB (per Google Play) viene copiato come .DoNotDistribute/apk/StupiSDR.<AAAAMMGG>.<versione>.aab
+val namedReleaseBundle = tasks.register<Copy>("namedReleaseBundle") {
+    onlyIf { tasks.named("bundleRelease").get().state.failure == null }
+    from(layout.buildDirectory.file("outputs/bundle/release/app-release.aab"))
+    into(rootProject.layout.projectDirectory.dir(".DoNotDistribute/apk"))
+    rename { "StupiSDR." + buildDate + "." + baseVersion + ".aab" }
+}
+afterEvaluate { tasks.named("bundleRelease") { finalizedBy(namedReleaseBundle) } }
