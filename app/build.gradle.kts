@@ -56,6 +56,7 @@ android {
             if (!signProps.isEmpty) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
+            ndk { debugSymbolLevel = "SYMBOL_TABLE" }   // simboli per la Play Console (solo libreria nativa di Compose)
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
