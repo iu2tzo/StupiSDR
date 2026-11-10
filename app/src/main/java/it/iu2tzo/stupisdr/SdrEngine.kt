@@ -304,7 +304,7 @@ object SdrEngine : OwrxClient.Callbacks {
     }
 
     // ── modi digitali: metadati e timeslot DMR ──────────────────────────────
-    /** Scelta manuale del timeslot (1 o 2): annulla la scelta automatica finché non cambia canale o modo. */
+    /** Timeslot scelto (1 o 2): dalla prima portante dopo un cambio canale/modo (automatico, una volta sola) o a mano; si azzera a ogni nuovo canale o modo. */
     private var dmrManual: Int? = null
 
     private fun onMeta(v: JSONObject) {
@@ -333,15 +333,18 @@ object SdrEngine : OwrxClient.Callbacks {
         updateDmrFilter()
     }
 
-    /** DMR: ascolta il timeslot che modula; se modulano entrambi solo TS2; se nessuno, entrambi (per accorgersi di chi inizia). */
+    /**
+     * DMR: dopo un cambio di frequenza/modo si ascoltano entrambi gli slot; alla prima portante (primo metadato) si sceglie
+     * UNA volta lo slot che modula (se sono entrambi, TS2) e da lì in poi la scelta resta quella, cambia solo a mano.
+     */
     private fun updateDmrFilter() {
         val s = _state.value
         if (s.mode != "dmr") return
         val active = s.meta.keys
-        val want = dmrManual ?: when {
-            active.isEmpty() -> 3
-            active.size == 1 -> if (0 in active) 1 else 2
-            else -> 2
+        val want = dmrManual ?: if (active.isEmpty()) 3 else {
+            val first = if (active.size == 1) (if (0 in active) 1 else 2) else 2
+            dmrManual = first       // la scelta automatica avviene una sola volta
+            first
         }
         if (want != s.dmrFilter) {
             _state.update { it.copy(dmrFilter = want) }

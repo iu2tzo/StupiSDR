@@ -41,7 +41,7 @@ import kotlin.math.pow
 /**
  * Spettro + righello + cascata in un solo Canvas.
  * Gesti: sullo spettro (in alto) il cursore segue il dito; sulla cascata (in basso)
- * trascina = scorri, pizzica = zoom (un tocco sulla cascata non fa nulla). Triangoli gialli sopra la
+ * trascina = scorri, pizzica = zoom (un tocco sulla cascata non fa nulla). Triangoli gialli sulla scala sopra la
  * cascata = posizione dei bookmark.
  */
 @Composable
@@ -96,8 +96,8 @@ fun WaterfallView(modifier: Modifier = Modifier) {
             if (bmp == null || v.span <= 0 || s.sampRate <= 0) return@Canvas
 
             val specH = size.height * SPEC_FRAC
-            val triH = 8.dp.toPx()
-            val rulerH = 22.sp.toPx() + triH   // in basso al righello c'è la fascia dei triangoli dei bookmark
+            val rulerTop = specH                // la scala in frequenza; i triangoli dei bookmark stanno sulla scala stessa
+            val rulerH = 22.sp.toPx()
             val wfTop = specH + rulerH
             val wfH = size.height - wfTop
 
@@ -146,22 +146,30 @@ fun WaterfallView(modifier: Modifier = Modifier) {
 
             // ── righello ─────────────────────────────────────────────────
             drawRect(Color(0xFF0B0F18), Offset(0f, specH), androidx.compose.ui.geometry.Size(size.width, rulerH))
+            // scala graduata appoggiata alla cascata: tacche piccole ogni step/5, tacche grandi con etichetta ogni step
             val step = niceStep(v.span / 6)
-            var f = ceilTo(v.start, step)
+            val minor = step / 5
             val style = TextStyle(color = cScale, fontSize = 10.sp)
-            while (f < v.start + v.span) {
-                val x = ((f - v.start) / v.span * size.width).toFloat()
-                drawLine(cScale.copy(alpha = 0.5f), Offset(x, specH), Offset(x, specH + 6.sp.toPx()), 1f)
-                val label = tickLabel(f, step)
-                val tl = measurer.measure(label, style)
-                drawText(tl, topLeft = Offset((x - tl.size.width / 2f).coerceIn(0f, size.width - tl.size.width),
-                    specH + 6.sp.toPx()))
-                f += step
+            val tickCol = cScale.copy(alpha = 0.9f)
+            var m = ceilTo(v.start, minor)
+            while (m < v.start + v.span) {
+                val x = ((m - v.start) / v.span * size.width).toFloat()
+                val isMajor = Math.abs(m / step - Math.rint(m / step)) < 1e-6
+                drawLine(tickCol, Offset(x, wfTop), Offset(x, wfTop - (if (isMajor) 9.sp.toPx() else 4.sp.toPx())),
+                    if (isMajor) 1.8f else 1f)
+                if (isMajor) {
+                    val tl = measurer.measure(tickLabel(m, step), style)
+                    drawText(tl, topLeft = Offset((x - tl.size.width / 2f).coerceIn(0f, size.width - tl.size.width),
+                        rulerTop + 1.sp.toPx()))
+                }
+                m += minor
             }
+            drawLine(tickCol, Offset(0f, wfTop), Offset(size.width, wfTop), 1f)
 
-            // ── bookmark: triangoli gialli appena sopra la cascata ───────
+            // ── bookmark: triangoli gialli sulla scala, un po' più bassi delle tacche grandi (9 sp) ───
             val yellow = Color(0xFFFFD600)
             val triW = 5.dp.toPx()
+            val triH = 7.sp.toPx()
             for (b in s.bookmarks) {
                 if (b.freq < v.start || b.freq > v.start + v.span) continue
                 val bx = ((b.freq - v.start) / v.span * size.width).toFloat()

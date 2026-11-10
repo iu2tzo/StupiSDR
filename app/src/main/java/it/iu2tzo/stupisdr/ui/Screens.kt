@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
@@ -12,6 +13,7 @@ import it.iu2tzo.stupisdr.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -344,7 +346,7 @@ fun ReceiverScreen() {
 
 private val DIGITAL_VOICE = setOf("dmr", "dstar", "nxdn", "ysf", "p25", "m17")
 
-/** Riga dei modi digitali: TG/room e nome di chi modula; per DMR a fianco il tasto per scegliere TS1/TS2. */
+/** Riga dei modi digitali: TG/room e nome di chi modula; per DMR a fianco il tasto per scegliere TS1/TS2 (con gli slot che modulano). */
 @Composable
 private fun DigitalRow(st: RxState) {
     // DMR: mostra lo slot riprodotto; con filtro "entrambi" e un solo slot attivo, quello attivo
@@ -361,7 +363,16 @@ private fun DigitalRow(st: RxState) {
             }
         }
         if (st.mode == "dmr")
-            FilledTonalButton(onClick = { SdrEngine.toggleDmrSlot() }) { Text("TS${st.dmrPlaying + 1}") }
+            FilledTonalButton(onClick = { SdrEngine.toggleDmrSlot() }, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)) {
+                // slot riprodotto (TS1 o TS2) + un pallino per slot, senza bordo: verde = sta modulando, nero = muto
+                Text("TS${st.dmrPlaying + 1}")
+                Spacer(Modifier.width(6.dp))
+                for (slot in 0..1) {
+                    val talking = slot in st.meta.keys
+                    Box(Modifier.padding(start = if (slot == 0) 0.dp else 4.dp).size(10.dp)
+                        .background(if (talking) Color(0xFF2ECC40) else Color.Black, CircleShape))
+                }
+            }
     }
 }
 
