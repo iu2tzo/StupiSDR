@@ -1,0 +1,9 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <!-- finestra con barra del titolo -->
+    <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
+        android:pathData="M8,6L40,6A3,3 0 0,1 43,9L43,39A3,3 0 0,1 40,42L8,42A3,3 0 0,1 5,39L5,9A3,3 0 0,1 8,6ZM8,15L8,39L40,39L40,15Z"/>
+    <!-- onda -->
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="3.2" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M11,28C13,28 14,24 16,24C19,24 19,33 22,33C25,33 24,20 27,20C30,20 30,30 32,30C34,30 35,27 37,27"/>
+</vector>

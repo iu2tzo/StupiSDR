@@ -58,6 +58,10 @@ data class RxState(
     val profileMin: Double get() = centerFreq - sampRate / 2
     val profileMax: Double get() = centerFreq + sampRate / 2
     /** Timeslot DMR riprodotto (0 = TS1, 1 = TS2): con filtro "entrambi" vale TS2. */
+    /** Profilo attivo; se l'id arriva senza il prefisso "sdr|" (o viceversa) vale il confronto sulla sola parte finale. */
+    val profile: ProfileInfo?
+        get() = profiles.firstOrNull { it.id == profileId }
+            ?: profileId.takeIf { it.isNotEmpty() }?.let { pid -> profiles.firstOrNull { it.id.substringAfter('|') == pid.substringAfter('|') } }
     val dmrPlaying: Int get() = if (dmrFilter == 1) 0 else 1
 }
 

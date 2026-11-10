@@ -5,7 +5,13 @@ import androidx.car.app.Screen
 import androidx.car.app.constraints.ConstraintManager
 import androidx.car.app.model.Action
 import androidx.car.app.model.ActionStrip
+import androidx.car.app.model.CarIcon
+import androidx.car.app.model.GridItem
+import androidx.car.app.model.GridTemplate
 import androidx.car.app.model.ItemList
+import androidx.car.app.model.OnClickListener
+import androidx.core.graphics.drawable.IconCompat
+import it.iu2tzo.stupisdr.R
 import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.MessageTemplate
 import androidx.car.app.model.Pane
@@ -28,6 +34,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -43,19 +50,23 @@ private fun limit(ctx: CarContext, type: Int, fallback: Int = 6): Int =
  * Pagina 1: elenco dei server (nessuna connessione). Pagina 2 (collegato): logo, server, frequenza,
  * modulazione e tasti Bookmark e Impostazioni.
  */
+@OptIn(kotlinx.coroutines.FlowPreview::class)
 class CarMainScreen(ctx: CarContext) : Screen(ctx) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     init {
         lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
-                // Aggiornamento solo per cambiamenti veri (frequenza, modo, profilo, collegamento...).
+                // Niente aggiornamenti continui (in guida l'host blocca l'app): solo collegamento, modo, profilo e bookmark;
+                // frequenza, TS, squelch e chi parla si aggiornano quando l'utente torna alla pagina dopo un'azione.
                 scope.launch {
                     SdrEngine.state
-                        .map { s -> listOf(s.link, s.error, s.serverName, Math.round(s.freq), s.mode, s.profileId, s.bookmarks.size, s.meta, s.dmrFilter) }
+                        .map { s -> listOf(s.link, s.error, s.mode, s.profileId, s.profiles.size, s.bookmarks.size, Math.round(s.freq), s.squelch, s.dmrFilter, s.meta) }
                         .distinctUntilChanged()
                         .drop(1)
-                        .collect { invalidate() }
+                        // in guida l'host limita la frequenza degli aggiornamenti: un solo aggiornamento a cose ferme (debounce 2 s)
+                        .debounce(2000)
+                        .collect { if (screenManager.top === this@CarMainScreen) invalidate() }   // niente template inutili se sopra c'è un'altra schermata
                 }
             }
 
@@ -75,105 +86,123 @@ class CarMainScreen(ctx: CarContext) : Screen(ctx) {
             return MessageTemplate.Builder("Nessun server salvato. Aggiungi un server dall'app sul telefono.")
                 .setTitle("StupiSDR").setHeaderAction(Action.APP_ICON).build()
         }
-        val list = ItemList.Builder()
-        servers.take(limit(carContext, ConstraintManager.CONTENT_LIMIT_TYPE_LIST)).forEach { sv ->
-            list.addItem(Row.Builder().setTitle(sv.name.ifBlank { sv.url }).addText(sv.url)
-                .setOnClickListener { SdrEngine.connect(sv.url, sv.name) }.build())
+        val items = servers.map { sv ->
+            gridItem(carContext, sv.name.ifBlank { sv.url }, sv.url,
+                listener = OnClickListener { SdrEngine.connect(sv.url, sv.name) })
         }
-        return ListTemplate.Builder().setSingleList(list.build())
-            .setTitle("StupiSDR · scegli un server").setHeaderAction(Action.APP_ICON).build()
+        return gridScreen(carContext, "StupiSDR", items, "", root = true)
     }
 
-    /**
-     * Riga unica: titolo = frequenza + modulazione (in DMR anche TS); sotto, come testo normale, nei modi
-     * digitali TG/room e chi modula ("In attesa…" se nessuno), poi il profilo e il bookmark alla frequenza attuale.
-     */
-    private fun infoRow(s: RxState): Row {
-        val mode = s.mode.uppercase() + if (s.mode == "dmr") " · TS${s.dmrPlaying + 1}" else ""
-        val lines = ArrayList<String>()
-        if (s.mode in DIGITAL_VOICE) {
-            val m = if (s.mode == "dmr") (s.meta[s.dmrPlaying] ?: s.meta.values.firstOrNull()) else s.meta.values.firstOrNull()
-            lines += if (m == null) "In attesa…" else listOf(m.where, m.who).filter { it.isNotBlank() }.joinToString(" · ").ifBlank { "In attesa…" }
-        }
-        lines += "Profilo: " + (s.profiles.firstOrNull { it.id == s.profileId }?.name ?: "—")
-        // bookmark "selezionato" = quello alla frequenza attuale
-        lines += "Bookmark: " + (s.bookmarks.firstOrNull { Math.abs(it.freq - s.freq) < 1.0 }?.name ?: "Nessun bookmark")
-        // un solo testo con righe a capo: il numero di testi per riga è limitato dalla libreria
-        return Row.Builder().setTitle(freqText(s.freq) + " · " + mode).addText(lines.joinToString("\n")).build()
-    }
-
-    // ── pagina 2: ricevitore ─────────────────────────────────────────────────
+    // ── pagina 2: ricevitore (griglia: ogni comando è a un solo tocco) ───────
+    // Regola dell'host (quota di 5 template per compito): un nuovo template NON consuma quota solo se ha lo stesso
+    // tipo, lo stesso titolo e le stesse voci (numero e titoli). Quindi titolo e titoli delle voci sono sempre fissi
+    // e i valori che cambiano (frequenza, preset, chi parla...) stanno solo nel testo sotto il titolo.
     private fun receiverTemplate(s: RxState): Template {
-        val name = s.serverName.ifBlank { s.serverUrl }
         val status = when (s.link) {
             Link.Connected -> null
             Link.Connecting -> s.error ?: "Connessione…"
             else -> s.error ?: "Errore di connessione"
         }
-        val pane = Pane.Builder()
-            .addRow(infoRow(s))
-            .addAction(Action.Builder().setTitle("Bookmark")
-                .setOnClickListener { screenManager.push(BookmarkScreen(carContext)) }.build())
-            .addAction(Action.Builder().setTitle("Impostazioni")
-                .setOnClickListener { screenManager.push(SettingsScreen(carContext)) }.build())
-            .build()
-        return PaneTemplate.Builder(pane)
-            .setTitle(if (status == null) name else "$name · $status")
-            .setHeaderAction(Action.APP_ICON)
-            .build()
+        // preset = bookmark del server (ordinati per frequenza); "attivo" = quello alla frequenza attuale
+        val idx = s.bookmarks.indexOfFirst { Math.abs(it.freq - s.freq) < 1.0 }
+        val presetName = if (idx >= 0) s.bookmarks[idx].name.take(7) else "—"
+        val open = s.squelch <= -150
+        val dmr = s.mode == "dmr"
+        val who = if (s.mode !in DIGITAL_VOICE) "—" else {
+            val m = if (dmr) (s.meta[s.dmrPlaying] ?: s.meta.values.firstOrNull()) else s.meta.values.firstOrNull()
+            val w = if (m == null) "" else listOf(m.where, m.who).filter { it.isNotBlank() }.joinToString(" · ")
+            (if (dmr) "TS${s.dmrPlaying + 1} - " else "") + w.ifBlank { "In attesa…" }
+        }
+        val items = listOf(
+            gridItem(carContext, "Sintonia", status ?: freqText(s.freq), iconRes = R.drawable.ic_grid_wave, listener = OnClickListener { invalidate() }),
+            gridItem(carContext, "Modulazione", "$presetName - ${s.mode.uppercase()}", iconRes = R.drawable.ic_grid_wave, listener = OnClickListener { invalidate() }),
+            gridItem(carContext, "Digitale", who, iconRes = R.drawable.ic_grid_wave, listener = OnClickListener { invalidate() }),
+            gridItem(carContext, "Preset", if (s.bookmarks.isEmpty()) "Nessuno" else "${if (idx >= 0) idx + 1 else "—"}/${s.bookmarks.size}",
+                listener = OnClickListener {
+                    if (s.bookmarks.isNotEmpty()) SdrEngine.tuneBookmark(s.bookmarks[(idx + 1) % s.bookmarks.size])
+                    invalidate()
+                }),
+            // pallino pieno = squelch attivo, vuoto = squelch aperto
+            gridItem(carContext, "Squelch", if (open) "Aperto" else "${s.squelch} dB", on = !open, listener = OnClickListener {
+                if (open) SdrEngine.setSquelchFromSmeter() else SdrEngine.setSquelch(-150)
+                invalidate()
+            }),
+            gridItem(carContext, "Slot", if (dmr) "TS${s.dmrPlaying + 1}" else "—", listener = OnClickListener {
+                if (dmr) SdrEngine.toggleDmrSlot()
+                invalidate()
+            }),
+            gridItem(carContext, "Profilo", s.profile?.name ?: "—",
+                listener = OnClickListener { screenManager.push(ProfileScreen(carContext)) }),
+            gridItem(carContext, "Disconnetti", "Chiude il server",
+                listener = OnClickListener { SdrEngine.disconnect(); screenManager.popToRoot() }),
+            gridItem(carContext, "Impostazioni", "auto ferma",
+                listener = ParkedOnlyOnClickListener.create { screenManager.push(SettingsScreen(carContext)) }),
+        )
+        val max = limit(carContext, ConstraintManager.CONTENT_LIMIT_TYPE_GRID, 8)
+        val list = ItemList.Builder()
+        items.take(max).forEach { list.addItem(it) }
+        return GridTemplate.Builder().setSingleList(list.build()).setTitle("StupiSDR")
+            .setHeaderAction(Action.APP_ICON).build()
     }
 }
 
-/** Pagina 3: frequenza manuale (solo a veicolo fermo), passo di sintonia, profilo, disconnessione. */
+/** Voce di griglia: la griglia (a differenza degli elenchi) resta utilizzabile a veicolo in movimento. */
+internal fun gridItem(ctx: CarContext, title: String, text: String? = null, on: Boolean = false,
+                      iconRes: Int? = null, listener: OnClickListener): GridItem {
+    val icon = CarIcon.Builder(IconCompat.createWithResource(ctx,
+        iconRes ?: if (on) R.drawable.ic_grid_item_on else R.drawable.ic_grid_item)).build()
+    return GridItem.Builder().setTitle(title).also { if (!text.isNullOrBlank()) it.setText(text) }
+        .setImage(icon, GridItem.IMAGE_TYPE_ICON).setOnClickListener(listener).build()
+}
+
+internal fun gridScreen(ctx: CarContext, title: String, items: List<GridItem>, empty: String, root: Boolean = false): Template {
+    val max = limit(ctx, ConstraintManager.CONTENT_LIMIT_TYPE_GRID, 6)
+    val list = ItemList.Builder()
+    items.take(max).forEach { list.addItem(it) }
+    if (items.isEmpty()) list.setNoItemsMessage(empty)
+    return GridTemplate.Builder().setSingleList(list.build()).setTitle(title)
+        .setHeaderAction(if (root) Action.APP_ICON else Action.BACK).build()
+}
+
+/** Impostazioni (solo a veicolo fermo): frequenza manuale, modulazione e passo. */
 class SettingsScreen(ctx: CarContext) : Screen(ctx) {
     override fun onGetTemplate(): Template {
         val s = SdrEngine.state.value
-        val profileName = s.profiles.firstOrNull { it.id == s.profileId }?.name ?: "—"
-        val list = ItemList.Builder()
-            .addItem(Row.Builder().setTitle("Frequenza").addText(freqText(s.freq) + " · solo a veicolo fermo")
-                .setOnClickListener(ParkedOnlyOnClickListener.create { screenManager.push(FrequencyScreen(carContext)) })
-                .build())
-            .addItem(Row.Builder().setTitle("Passo di sintonia").addText(stepText(s.step) + " · solo a veicolo fermo")
-                .setOnClickListener(ParkedOnlyOnClickListener.create { screenManager.push(StepScreen(carContext)) }).build())
-            .also { b ->
-                if (s.mode == "dmr") b.addItem(Row.Builder().setTitle("Time slot").addText("TS${s.dmrPlaying + 1}")
-                    .setOnClickListener { screenManager.push(SlotScreen(carContext)) }.build())
-            }
-            .addItem(Row.Builder().setTitle("Profilo").addText(profileName)
-                .setOnClickListener { screenManager.push(ProfileScreen(carContext)) }.build())
-            .addItem(Row.Builder().setTitle("Disconnetti il server")
-                .setOnClickListener { SdrEngine.disconnect(); screenManager.popToRoot() }.build())
-            .build()
-        return ListTemplate.Builder().setSingleList(list).setTitle("Impostazioni")
-            .setHeaderAction(Action.BACK).build()
+        val items = listOf(
+            gridItem(carContext, "Frequenza", freqText(s.freq),
+                listener = ParkedOnlyOnClickListener.create { screenManager.push(FrequencyScreen(carContext)) }),
+            gridItem(carContext, "Modulazione", s.mode.uppercase(),
+                listener = ParkedOnlyOnClickListener.create { screenManager.push(ModeScreen(carContext)) }),
+            gridItem(carContext, "Passo", stepText(s.step),
+                listener = ParkedOnlyOnClickListener.create { screenManager.push(StepScreen(carContext)) }),
+        )
+        return gridScreen(carContext, "Impostazioni", items, "")
+    }
+}
+
+/** Modulazioni disponibili sul server: la scelta torna alla pagina principale. */
+class ModeScreen(ctx: CarContext) : Screen(ctx) {
+    override fun onGetTemplate(): Template {
+        val s = SdrEngine.state.value
+        val items = s.modes.map { m ->
+            gridItem(carContext, m.name.ifBlank { m.id.uppercase() }, if (m.id == s.mode) "attiva" else "", on = m.id == s.mode,
+                listener = OnClickListener { SdrEngine.setMode(m.id); screenManager.popToRoot() })
+        }
+        return gridScreen(carContext, "Modulazione", items, "Nessuna modulazione disponibile")
     }
 }
 
 internal fun stepText(hz: Int) = if (hz >= 1000) "${hz / 1000.0}".removeSuffix(".0") + " kHz" else "$hz Hz"
 
-/** Elenco dei time slot DMR: la scelta torna alla pagina 2. */
-class SlotScreen(ctx: CarContext) : Screen(ctx) {
-    override fun onGetTemplate(): Template {
-        val cur = SdrEngine.state.value.dmrPlaying + 1
-        val list = ItemList.Builder()
-        for (ts in 1..2) list.addItem(Row.Builder().setTitle("TS$ts" + if (ts == cur) "  ✓" else "")
-            .setOnClickListener { SdrEngine.setDmrSlot(ts); screenManager.popToRoot() }.build())
-        return ListTemplate.Builder().setSingleList(list.build()).setTitle("Time slot")
-            .setHeaderAction(Action.BACK).build()
-    }
-}
-
-/** Elenco dei passi di sintonia: la scelta torna alla pagina 2. */
+/** Passi di sintonia: la scelta torna alla pagina 2. */
 class StepScreen(ctx: CarContext) : Screen(ctx) {
     override fun onGetTemplate(): Template {
         val cur = SdrEngine.state.value.step
-        val list = ItemList.Builder()
-        SdrEngine.steps.forEach { st ->
-            list.addItem(Row.Builder().setTitle(stepText(st) + if (st == cur) "  ✓" else "")
-                .setOnClickListener { SdrEngine.setStep(st); screenManager.popToRoot() }.build())
+        val items = SdrEngine.steps.map { st ->
+            gridItem(carContext, stepText(st), if (st == cur) "Attivo" else "Seleziona", on = st == cur,
+                listener = OnClickListener { SdrEngine.setStep(st); screenManager.popToRoot() })
         }
-        return ListTemplate.Builder().setSingleList(list.build()).setTitle("Passo di sintonia")
-            .setHeaderAction(Action.BACK).build()
+        return gridScreen(carContext, "Passo di sintonia", items, "")
     }
 }
 
@@ -198,34 +227,14 @@ class FrequencyScreen(ctx: CarContext) : Screen(ctx) {
     }
 }
 
-/** Elenco dei profili del ricevitore: la scelta cambia il profilo sul server. */
+/** Profili del ricevitore (griglia): la scelta cambia il profilo sul server e torna alla pagina principale. */
 class ProfileScreen(ctx: CarContext) : Screen(ctx) {
     override fun onGetTemplate(): Template {
         val s = SdrEngine.state.value
-        val list = ItemList.Builder()
-        s.profiles.take(limit(carContext, ConstraintManager.CONTENT_LIMIT_TYPE_LIST)).forEach { p ->
-            list.addItem(Row.Builder().setTitle(p.name + if (p.id == s.profileId) "  ✓" else "")
-                .setOnClickListener { SdrEngine.selectProfile(p.id); screenManager.popToRoot() }.build())
+        val items = s.profiles.map { p ->
+            gridItem(carContext, p.name, if (p.id == s.profile?.id) "Attivo" else "Seleziona", on = p.id == s.profile?.id,
+                listener = OnClickListener { SdrEngine.selectProfile(p.id); screenManager.popToRoot() })
         }
-        if (s.profiles.isEmpty()) list.setNoItemsMessage("Nessun profilo disponibile")
-        return ListTemplate.Builder().setSingleList(list.build()).setTitle("Profilo")
-            .setHeaderAction(Action.BACK).build()
+        return gridScreen(carContext, "Profilo", items, "Nessun profilo disponibile")
     }
 }
-
-/** Elenco dei bookmark del server (ordinati per frequenza): la scelta imposta frequenza e modulazione. */
-class BookmarkScreen(ctx: CarContext) : Screen(ctx) {
-    override fun onGetTemplate(): Template {
-        val s = SdrEngine.state.value
-        val list = ItemList.Builder()
-        s.bookmarks.take(limit(carContext, ConstraintManager.CONTENT_LIMIT_TYPE_LIST)).forEach { b ->
-            list.addItem(Row.Builder().setTitle(b.name)
-                .addText(ServiceFmt.freq(b.freq) + " · " + b.mod.uppercase())
-                .setOnClickListener { SdrEngine.tuneBookmark(b); screenManager.popToRoot() }.build())
-        }
-        if (s.bookmarks.isEmpty()) list.setNoItemsMessage("Nessun bookmark sul server")
-        return ListTemplate.Builder().setSingleList(list.build()).setTitle("Bookmark")
-            .setHeaderAction(Action.BACK).build()
-    }
-}
-

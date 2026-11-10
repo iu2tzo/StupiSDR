@@ -289,7 +289,7 @@ fun ReceiverScreen() {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (st.profiles.isNotEmpty())
                             FilledTonalButton(onClick = { profiles = true }, modifier = Modifier.weight(1f)) {
-                                Text(st.profiles.firstOrNull { it.id == st.profileId }?.name ?: "Profilo",
+                                Text(st.profile?.name ?: "Profilo",
                                     maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                                 Text("  ▾")
                             }
@@ -496,7 +496,7 @@ private fun ProfileSheet(onDismiss: () -> Unit) {
                     ListItem(
                         headlineContent = { Text(p.name) },
                         modifier = Modifier.clickableNoRipple { SdrEngine.selectProfile(p.id); onDismiss() },
-                        trailingContent = { if (p.id == st.profileId) Text("●", color = MaterialTheme.colorScheme.primary) },
+                        trailingContent = { if (p.id == st.profile?.id) Text("●", color = MaterialTheme.colorScheme.primary) },
                     )
                 }
             }
