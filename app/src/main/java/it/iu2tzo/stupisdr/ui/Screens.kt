@@ -73,6 +73,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -111,6 +112,7 @@ fun ServerListScreen() {
     var servers by remember { mutableStateOf(store.load()) }
     var adding by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<SavedServer?>(null) }
+    var deleting by remember { mutableStateOf<SavedServer?>(null) }
     var appSettings by remember { mutableStateOf(false) }
     val activity = ctx as? android.app.Activity
     BackHandler { SdrEngine.disconnect(); activity?.finishAndRemoveTask() }
@@ -170,7 +172,7 @@ fun ServerListScreen() {
                                 headlineContent = { Text(s.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                 supportingContent = { Text(s.url, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                 trailingContent = {
-                                    IconButton(onClick = { servers = store.remove(s) }) {
+                                    IconButton(onClick = { deleting = s }) {
                                         Icon(Icons.Filled.Delete, contentDescription = "Elimina")
                                     }
                                 },
@@ -186,6 +188,16 @@ fun ServerListScreen() {
             icon = { Icon(Icons.Filled.Add, null) },
             text = { Text("Aggiungi server") },
             modifier = Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(20.dp),
+        )
+    }
+
+    deleting?.let { d ->
+        AlertDialog(
+            onDismissRequest = { deleting = null },
+            title = { Text("Eliminare il server?") },
+            text = { Text("${d.name.ifBlank { d.url }}\n${d.url}") },
+            confirmButton = { TextButton(onClick = { servers = store.remove(d); deleting = null }) { Text("Elimina") } },
+            dismissButton = { TextButton(onClick = { deleting = null }) { Text("Annulla") } },
         )
     }
 
@@ -283,7 +295,7 @@ fun ReceiverScreen() {
                             }
                         if (st.bookmarks.isNotEmpty())
                             FilledTonalButton(onClick = { bookmarks = true }, modifier = Modifier.weight(1f)) {
-                                Text("Bookmark (${st.bookmarks.size})", maxLines = 1,
+                                Text(st.activeBookmark ?: "Bookmark (${st.bookmarks.size})", maxLines = 1,
                                     overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                                 Text("  ▾")
                             }
@@ -291,8 +303,9 @@ fun ReceiverScreen() {
                 }
                 // ── frequenza ───────────────────────────────────────────
                 Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp)) {
-                    Text(formatDigits(st.freq),
-                        fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Medium, fontSize = 46.sp,
+                    Text(ServiceFmt.freq(st.freq),
+                        fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Medium, fontSize = 40.sp,
+                        maxLines = 1,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.fillMaxWidth().clickableNoRipple { freqDialog = true })
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -503,7 +516,7 @@ private fun BookmarkSheet(onDismiss: () -> Unit) {
                 items(st.bookmarks) { b ->
                     ListItem(
                         headlineContent = { Text(b.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        supportingContent = { Text(ServiceFmt.mhz(b.freq) + " · " + b.mod.uppercase()) },
+                        supportingContent = { Text(ServiceFmt.freq(b.freq) + " · " + b.mod.uppercase()) },
                         modifier = Modifier.clickableNoRipple { SdrEngine.tuneBookmark(b); onDismiss() },
                         trailingContent = { if (Math.abs(b.freq - st.freq) < 1.0) Text("●", color = MaterialTheme.colorScheme.primary) },
                     )
@@ -513,43 +526,47 @@ private fun BookmarkSheet(onDismiss: () -> Unit) {
     }
 }
 
+/** Finestra per digitare la frequenza: propone quella attuale, nell'unità in cui viene visualizzata. */
 @Composable
 private fun FrequencyDialog(current: Double, onDismiss: () -> Unit) {
-    var unit by remember { mutableStateOf(if (current >= 30e6) 0 else 1) }   // 0 = MHz, 1 = kHz
-    var text by remember { mutableStateOf("") }
+    val units = listOf("GHz" to 1e9, "MHz" to 1e6, "kHz" to 1e3)
+    var unit by remember { mutableStateOf(when { current >= 1e9 -> 0; current >= 1e6 -> 1; else -> 2 }) }
+    var text by remember {
+        val txt = String.format(Locale.US, "%.6f", current / units[unit].second).trimEnd('0').trimEnd('.')
+        mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(txt, androidx.compose.ui.text.TextRange(0, txt.length)))
+    }
+    val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+    androidx.compose.runtime.LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    val value = text.text.toDoubleOrNull()
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Frequenza") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 SingleChoiceSegmentedButtonRow {
-                    listOf("MHz", "kHz").forEachIndexed { i, l ->
+                    units.forEachIndexed { i, (l, _) ->
                         SegmentedButton(selected = unit == i, onClick = { unit = i },
-                            shape = SegmentedButtonDefaults.itemShape(i, 2)) { Text(l) }
+                            shape = SegmentedButtonDefaults.itemShape(i, units.size)) { Text(l) }
                     }
                 }
-                OutlinedTextField(text, { text = it.replace(',', '.') }, singleLine = true,
-                    label = { Text(if (unit == 0) "es. 145.500" else "es. 7100") },
+                OutlinedTextField(text, { text = it.copy(text = it.text.replace(',', '.')) }, singleLine = true,
+                    modifier = Modifier.androidxFocus(focus),
+                    label = { Text("Frequenza in ${units[unit].first}") },
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                         keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal))
             }
         },
         confirmButton = {
-            TextButton(enabled = text.toDoubleOrNull() != null, onClick = {
-                val v = text.toDouble() * if (unit == 0) 1e6 else 1e3
-                SdrEngine.tuneTo(v); onDismiss()
+            TextButton(enabled = value != null, onClick = {
+                SdrEngine.tuneTo(value!! * units[unit].second); onDismiss()
             }) { Text("Sintonizza") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Annulla") } },
     )
 }
 
-private fun formatDigits(hz: Double): String {
-    val v = hz.toLong().coerceAtLeast(0)
-    val mhz = v / 1_000_000; val khz = (v / 1000) % 1000; val h = v % 1000
-    return if (mhz > 0) String.format(Locale.US, "%d.%03d.%03d", mhz, khz, h)
-    else String.format(Locale.US, "%d.%03d", khz, h)
-}
+private fun Modifier.androidxFocus(r: androidx.compose.ui.focus.FocusRequester) =
+    this.then(Modifier.focusRequester(r))
 
 @Composable
 private fun ThemeChooser() {

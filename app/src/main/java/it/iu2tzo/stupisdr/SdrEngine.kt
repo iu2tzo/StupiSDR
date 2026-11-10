@@ -51,6 +51,8 @@ data class RxState(
     val meta: Map<Int, SlotMeta> = emptyMap(),
     /** Filtro timeslot DMR inviato al server: 1 = solo TS1, 2 = solo TS2, 3 = entrambi. */
     val dmrFilter: Int = 3,
+    /** Nome del bookmark scelto dall'elenco; torna null a ogni cambio di frequenza fatto in altro modo. */
+    val activeBookmark: String? = null,
 ) {
     val freq: Double get() = centerFreq + offset
     val profileMin: Double get() = centerFreq - sampRate / 2
@@ -61,6 +63,13 @@ data class RxState(
 
 object ServiceFmt {
     fun mhz(hz: Double): String = String.format(java.util.Locale.US, "%.4f MHz", hz / 1e6)
+
+    /** Frequenza leggibile: GHz con 6 decimali, MHz con 4, kHz con 2. */
+    fun freq(hz: Double): String = when {
+        hz >= 1e9 -> String.format(java.util.Locale.US, "%.6f GHz", hz / 1e9)
+        hz >= 1e6 -> String.format(java.util.Locale.US, "%.4f MHz", hz / 1e6)
+        else -> String.format(java.util.Locale.US, "%.2f kHz", hz / 1e3)
+    }
 }
 
 /** Finestra visibile sulla cascata (Hz assoluti). */
@@ -130,7 +139,7 @@ object SdrEngine : OwrxClient.Callbacks {
         waterfall.clear()
         player = AudioPlayer().also { it.volume = _state.value.volume; it.duck = duck }
         _state.update { it.copy(link = Link.Connecting, error = null, serverName = lastName, serverUrl = lastUrl,
-            profiles = emptyList(), modes = emptyList(), smeterDb = -130f, meta = emptyMap(), dmrFilter = 3) }
+            profiles = emptyList(), modes = emptyList(), smeterDb = -130f, meta = emptyMap(), dmrFilter = 3, activeBookmark = null) }
         dmrManual = null
         client = OwrxClient(this).also { it.connect(lastUrl) }
     }
@@ -210,7 +219,7 @@ object SdrEngine : OwrxClient.Callbacks {
                     val o = arr.optJSONObject(i) ?: continue
                     val f = o.optDouble("frequency", Double.NaN)
                     if (f.isNaN()) continue
-                    list += Bookmark(o.optString("name").ifBlank { ServiceFmt.mhz(f) }, f, o.optString("modulation"))
+                    list += Bookmark(o.optString("name").ifBlank { ServiceFmt.freq(f) }, f, o.optString("modulation"))
                 }
                 _state.update { it.copy(bookmarks = list.sortedBy { b -> b.freq }) }
             }
@@ -270,7 +279,7 @@ object SdrEngine : OwrxClient.Callbacks {
             val (lo, hi) = bandpassFor(demod, di)
             val off = pendingStart?.let { it - s0.centerFreq } ?: 0.0
             val sq = if (v.has("initial_squelch_level")) v.optInt("initial_squelch_level", -150) else s0.squelch
-            _state.update { it.copy(mode = demod, lowCut = lo, highCut = hi, offset = clampOffset(off, it.sampRate), squelch = sq) }
+            _state.update { it.copy(mode = demod, lowCut = lo, highCut = hi, offset = clampOffset(off, it.sampRate), squelch = sq, activeBookmark = null) }
             waterfall.clear()
             resetView()
             sendDemod()
@@ -283,7 +292,7 @@ object SdrEngine : OwrxClient.Callbacks {
             val s = _state.value
             val inSettle = now < settleUntil
             val off = if (inSettle) (pendingStart?.let { it - s.centerFreq } ?: 0.0) else s.offset
-            _state.update { it.copy(offset = clampOffset(off, it.sampRate)) }
+            _state.update { it.copy(offset = clampOffset(off, it.sampRate), activeBookmark = null) }
             waterfall.clear()
             resetView()
             if (inSettle) sendParams("offset_freq" to _state.value.offset.toLong())
@@ -387,7 +396,7 @@ object SdrEngine : OwrxClient.Callbacks {
         if (s.sampRate <= 0) return
         val off = clampOffset(freqHz - s.centerFreq, s.sampRate)
         if (off != s.offset) {
-            _state.update { it.copy(offset = off) }
+            _state.update { it.copy(offset = off, activeBookmark = null) }
             resetDigital()
         }
         val now = System.currentTimeMillis()
@@ -417,7 +426,7 @@ object SdrEngine : OwrxClient.Callbacks {
         val di = s.modes.firstOrNull { it.id == demod }
         val (lo, hi) = if (known) bandpassFor(demod, di) else s.lowCut to s.highCut
         val off = clampOffset(b.freq - s.centerFreq, s.sampRate)
-        _state.update { it.copy(mode = if (known) demod else it.mode, lowCut = lo, highCut = hi, offset = off) }
+        _state.update { it.copy(mode = if (known) demod else it.mode, lowCut = lo, highCut = hi, offset = off, activeBookmark = b.name) }
         sendParams("mod" to _state.value.mode, "low_cut" to lo, "high_cut" to hi, "offset_freq" to off.toLong())
         resetDigital()
         // porta in vista la frequenza se è fuori dalla finestra di zoom

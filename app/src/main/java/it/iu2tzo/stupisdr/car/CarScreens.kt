@@ -20,6 +20,7 @@ import it.iu2tzo.stupisdr.Link
 import it.iu2tzo.stupisdr.RxState
 import it.iu2tzo.stupisdr.SdrEngine
 import it.iu2tzo.stupisdr.ServerStore
+import it.iu2tzo.stupisdr.ServiceFmt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -33,10 +34,7 @@ import java.util.Locale
 internal val DIGITAL_VOICE = setOf("dmr", "dstar", "nxdn", "ysf", "p25", "m17")
 
 /** Frequenza in MHz (da 1 MHz in su) oppure in kHz. */
-internal fun freqText(hz: Double): String {
-    val mhz = hz / 1e6
-    return if (mhz >= 1) String.format(Locale.US, "%.4f MHz", mhz) else String.format(Locale.US, "%.2f kHz", hz / 1e3)
-}
+internal fun freqText(hz: Double): String = ServiceFmt.freq(hz)
 
 private fun limit(ctx: CarContext, type: Int, fallback: Int = 6): Int =
     runCatching { ctx.getCarService(ConstraintManager::class.java).getContentLimit(type) }.getOrDefault(fallback)
@@ -222,7 +220,7 @@ class BookmarkScreen(ctx: CarContext) : Screen(ctx) {
         val list = ItemList.Builder()
         s.bookmarks.take(limit(carContext, ConstraintManager.CONTENT_LIMIT_TYPE_LIST)).forEach { b ->
             list.addItem(Row.Builder().setTitle(b.name)
-                .addText(String.format(Locale.US, "%.4f MHz · %s", b.freq / 1e6, b.mod.uppercase()))
+                .addText(ServiceFmt.freq(b.freq) + " · " + b.mod.uppercase())
                 .setOnClickListener { SdrEngine.tuneBookmark(b); screenManager.popToRoot() }.build())
         }
         if (s.bookmarks.isEmpty()) list.setNoItemsMessage("Nessun bookmark sul server")

@@ -41,7 +41,8 @@ import kotlin.math.pow
 /**
  * Spettro + righello + cascata in un solo Canvas.
  * Gesti: sullo spettro (in alto) il cursore segue il dito; sulla cascata (in basso)
- * trascina = scorri, pizzica = zoom; un tocco in entrambe sintonizza.
+ * trascina = scorri, pizzica = zoom (un tocco sulla cascata non fa nulla). Triangoli gialli sopra la
+ * cascata = posizione dei bookmark.
  */
 @Composable
 fun WaterfallView(modifier: Modifier = Modifier) {
@@ -83,9 +84,6 @@ fun WaterfallView(modifier: Modifier = Modifier) {
                         val newStart = fx - (centroid.x + pan.x).toDouble() / w * newSpan
                         SdrEngine.setView(newStart, newSpan)
                     }
-                }
-                .pointerInput(Unit) {
-                    detectTapGestures(onTap = { SdrEngine.tuneSnapped(xToFreq(it.x)) })
                 })
         }
         Canvas(Modifier.fillMaxSize()) {
@@ -98,7 +96,8 @@ fun WaterfallView(modifier: Modifier = Modifier) {
             if (bmp == null || v.span <= 0 || s.sampRate <= 0) return@Canvas
 
             val specH = size.height * SPEC_FRAC
-            val rulerH = 22.sp.toPx()
+            val triH = 8.dp.toPx()
+            val rulerH = 22.sp.toPx() + triH   // in basso al righello c'è la fascia dei triangoli dei bookmark
             val wfTop = specH + rulerH
             val wfH = size.height - wfTop
 
@@ -158,6 +157,17 @@ fun WaterfallView(modifier: Modifier = Modifier) {
                 drawText(tl, topLeft = Offset((x - tl.size.width / 2f).coerceIn(0f, size.width - tl.size.width),
                     specH + 6.sp.toPx()))
                 f += step
+            }
+
+            // ── bookmark: triangoli gialli appena sopra la cascata ───────
+            val yellow = Color(0xFFFFD600)
+            val triW = 5.dp.toPx()
+            for (b in s.bookmarks) {
+                if (b.freq < v.start || b.freq > v.start + v.span) continue
+                val bx = ((b.freq - v.start) / v.span * size.width).toFloat()
+                drawPath(Path().apply {
+                    moveTo(bx - triW, wfTop - triH); lineTo(bx + triW, wfTop - triH); lineTo(bx, wfTop); close()
+                }, yellow)
             }
 
             // ── banda passante e frequenza sintonizzata ──────────────────

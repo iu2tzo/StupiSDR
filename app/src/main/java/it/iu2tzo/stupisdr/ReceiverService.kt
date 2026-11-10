@@ -158,10 +158,6 @@ class ReceiverService : Service() {
 
         fun stop(ctx: Context) { ctx.stopService(Intent(ctx, ReceiverService::class.java)) }
 
-        fun formatFreq(hz: Double): String {
-            val mhz = hz / 1e6
-            return if (mhz >= 1) String.format(Locale.US, "%.4f MHz", mhz)
-            else String.format(Locale.US, "%.2f kHz", hz / 1e3)
-        }
+        fun formatFreq(hz: Double): String = ServiceFmt.freq(hz)
     }
 }
