@@ -8,18 +8,27 @@ plugins {
 }
 
 // ── Versione ────────────────────────────────────────────────────────────────
-// Numero di versione: version.properties (lo decide l'utente). Nome finale: AAAAMMGG.<versione>
-// Le build debug aggiungono il suffisso "d<N>" con N incrementale (debug-build.properties, non versionato;
-// riparte da 1 quando cambia la versione).
+// Numero di versione: version.properties (chiave "version", lo decide l'utente). Nome: AAAAMMGG.<versione><suffisso>
+// N = numero di build progressivo (debug-build.properties, non versionato; riparte da 1 al cambio di versione,
+// sale dopo ogni build riuscita di qualsiasi tipo). Suffisso e versionCode:
+//   debug   (assembleDebug)   -> 0.2d46   code 246
+//   release (assembleRelease) -> 0.2r46   code 246   (APK firmato)
+//   Play    (bundleRelease)   -> 0.246    code 246   (AAB per Google Play)
+// versionCode = (maggiore*10 + minore) * 100 + N, es. 0.2 -> 200, 0.3 -> 300 (con N=0).
 val baseVersion = Properties().apply { rootProject.file("version.properties").inputStream().use { load(it) } }
     .getProperty("version").trim()
-// versionCode: Google Play richiede un numero crescente a ogni caricamento (chiave "code" di version.properties, da alzare a mano).
-val versionCodeProp = Properties().apply { rootProject.file("version.properties").inputStream().use { load(it) } }
-    .getProperty("code")?.trim()?.toIntOrNull() ?: 1
 val debugFile = rootProject.file("debug-build.properties")
 val debugProps = Properties().apply { if (debugFile.exists()) debugFile.inputStream().use { load(it) } }
 val debugN = if (debugProps.getProperty("version") == baseVersion) (debugProps.getProperty("n")?.toIntOrNull() ?: 1) else 1
 val buildDate: String = LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE)
+val versionCodeBase = baseVersion.split(".").let { (it[0].toIntOrNull() ?: 0) * 10 + (it.getOrNull(1)?.toIntOrNull() ?: 0) } * 100
+val requested = gradle.startParameter.taskNames.joinToString(" ").lowercase()
+val buildKind = when {
+    "bundle" in requested -> "play"
+    "release" in requested -> "release"
+    else -> "debug"
+}
+val versionSuffix = when (buildKind) { "play" -> "$debugN"; "release" -> "r$debugN"; else -> "d$debugN" }
 
 // Firma release: legge .DoNotDistribute/signing.properties (non versionato). Senza il file l'APK release resta non firmato.
 val signProps = Properties().apply {
@@ -35,8 +44,8 @@ android {
         applicationId = "it.iu2tzo.stupisdr"
         minSdk = 28          // ottimizzata per Android 16 (target 36); 28 permette di provarla su telefoni più vecchi
         targetSdk = 36
-        versionCode = versionCodeProp
-        versionName = "$buildDate.$baseVersion"
+        versionCode = versionCodeBase + debugN
+        versionName = "$buildDate.$baseVersion$versionSuffix"
     }
 
     signingConfigs {
@@ -49,9 +58,6 @@ android {
     }
 
     buildTypes {
-        debug {
-            versionNameSuffix = "d$debugN"
-        }
         release {
             if (!signProps.isEmpty) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
@@ -88,9 +94,9 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
 
-// Dopo una build debug riuscita il contatore passa al numero successivo.
+// Dopo una build riuscita (debug, release o Play) il contatore passa al numero successivo.
 val bumpDebugBuild = tasks.register("bumpDebugBuild") {
-    onlyIf { tasks.named("assembleDebug").get().state.failure == null }
+    onlyIf { listOf("assembleDebug", "assembleRelease", "bundleRelease").mapNotNull { tasks.findByName(it) }.none { it.state.failure != null } }
     doLast { debugFile.writeText("version=" + baseVersion + "\n" + "n=" + (debugN + 1) + "\n") }
 }
 // Copia dell'APK con il nome StupiSDR.<versione>.apk in .DoNotDistribute/apk/
@@ -100,7 +106,6 @@ val namedDebugApk = tasks.register<Copy>("namedDebugApk") {
     into(rootProject.layout.projectDirectory.dir(".DoNotDistribute/apk"))
     rename { "StupiSDR." + buildDate + "." + baseVersion + "d" + debugN + ".apk" }
 }
-bumpDebugBuild { mustRunAfter(namedDebugApk) }
 afterEvaluate { tasks.named("assembleDebug") { finalizedBy(namedDebugApk, bumpDebugBuild) } }
 
 // Dopo una build release l'APK viene copiato in .DoNotDistribute/apk/ come StupiSDR.<AAAAMMGG>.<versione>.apk
@@ -108,15 +113,16 @@ val namedReleaseApk = tasks.register<Copy>("namedReleaseApk") {
     onlyIf { tasks.named("assembleRelease").get().state.failure == null }
     from(layout.buildDirectory.file("outputs/apk/release/app-release.apk"))
     into(rootProject.layout.projectDirectory.dir(".DoNotDistribute/apk"))
-    rename { "StupiSDR." + buildDate + "." + baseVersion + ".apk" }
+    rename { "StupiSDR." + buildDate + "." + baseVersion + "r" + debugN + ".apk" }
 }
-afterEvaluate { tasks.named("assembleRelease") { finalizedBy(namedReleaseApk) } }
+afterEvaluate { tasks.named("assembleRelease") { finalizedBy(namedReleaseApk, bumpDebugBuild) } }
 
 // Dopo bundleRelease l'AAB (per Google Play) viene copiato come .DoNotDistribute/apk/StupiSDR.<AAAAMMGG>.<versione>.aab
 val namedReleaseBundle = tasks.register<Copy>("namedReleaseBundle") {
     onlyIf { tasks.named("bundleRelease").get().state.failure == null }
     from(layout.buildDirectory.file("outputs/bundle/release/app-release.aab"))
     into(rootProject.layout.projectDirectory.dir(".DoNotDistribute/apk"))
-    rename { "StupiSDR." + buildDate + "." + baseVersion + ".aab" }
+    rename { "StupiSDR." + buildDate + "." + baseVersion + debugN + ".aab" }
 }
-afterEvaluate { tasks.named("bundleRelease") { finalizedBy(namedReleaseBundle) } }
+afterEvaluate { tasks.named("bundleRelease") { finalizedBy(namedReleaseBundle, bumpDebugBuild) } }
+bumpDebugBuild { mustRunAfter(namedDebugApk, namedReleaseApk, namedReleaseBundle) }

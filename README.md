@@ -148,7 +148,7 @@ In alternativa si può aprire la cartella in **Android Studio** e premere *Run*.
 ./gradlew :app:bundleRelease
 ```
 
-L'AAB è in `app/build/outputs/bundle/release/app-release.aab` e Gradle lo copia da solo come `.DoNotDistribute/apk/StupiSDR.<AAAAMMGG>.<versione>.aab`. L'avviso della Console sui "simboli di debug" si può ignorare: l'unico codice nativo è una libreria di Jetpack Compose. Ogni caricamento richiede un `versionCode` più alto: si alza la chiave `code` in `version.properties`. L'AAB viene firmato con la stessa chiave dell'APK release (che fa da chiave di caricamento con *Play App Signing*). Nella Console: *Test e rilascio → Test → Test interno*, lista tester con il proprio indirizzo Google, nuova release con l'AAB, poi il link di adesione da aprire sul telefono; prima va disinstallata l'app installata a mano (firma e installatore diversi). Per un'app pubblicata Google richiede anche privacy policy, dichiarazione sulla sicurezza dei dati, classificazione dei contenuti e la dichiarazione del servizio in primo piano (`FOREGROUND_SERVICE_MEDIA_PLAYBACK`).
+L'AAB è in `app/build/outputs/bundle/release/app-release.aab` e Gradle lo copia da solo come `.DoNotDistribute/apk/StupiSDR.<AAAAMMGG>.<versione>.aab`. L'avviso della Console sui "simboli di debug" si può ignorare: l'unico codice nativo è una libreria di Jetpack Compose. Ogni caricamento richiede un `versionCode` più alto: sale da solo a ogni build (vedi sotto). L'AAB viene firmato con la stessa chiave dell'APK release (che fa da chiave di caricamento con *Play App Signing*). Nella Console: *Test e rilascio → Test → Test interno*, lista tester con il proprio indirizzo Google, nuova release con l'AAB, poi il link di adesione da aprire sul telefono; prima va disinstallata l'app installata a mano (firma e installatore diversi). Per un'app pubblicata Google richiede anche privacy policy, dichiarazione sulla sicurezza dei dati, classificazione dei contenuti e la dichiarazione del servizio in primo piano (`FOREGROUND_SERVICE_MEDIA_PLAYBACK`).
 
 <a id="it-versione"></a>
 ## 7. Versionamento
@@ -156,8 +156,8 @@ L'AAB è in `app/build/outputs/bundle/release/app-release.aab` e Gradle lo copia
 - Si parte da **0.1**. Modifiche minime: **+0.01** (0.11 … 0.19). Modifiche rilevanti: **+0.1** (0.2, 0.3 …).
 - Le versioni **le decide l'autore**; gli assistenti possono solo proporle.
 - Il nome mostrato è **data di compilazione + versione**: `AAAAMMGG.versione`, per esempio `20261108.0.1`.
-- Le build di **debug** aggiungono il suffisso `d` seguito da un numero incrementale: `20261108.0.1d1`, `20261108.0.1d2` … Il numero riparte da 1 quando cambia la versione.
-- Il numero di versione si trova in `version.properties` (con la chiave `code` per il `versionCode` di Google Play); il contatore di debug in `debug-build.properties` (non versionato) e aumenta a ogni `assembleDebug` riuscito.
+- Il numero di build N parte da 1 a ogni cambio di versione e sale dopo ogni build riuscita. Nome versione e `versionCode` = (maggiore×10+minore)×100 + N: **debug** `0.2d46` (code 246), **APK release** `0.2r46` (code 246), **Google Play** (AAB) `0.246` (code 246); la 0.3 parte da code 300.
+- Il numero di versione si trova in `version.properties`; il contatore N in `debug-build.properties` (non versionato).
 - L'APK di debug viene copiato come `.DoNotDistribute/apk/StupiSDR.<versione>.apk`.
 - Le versioni **rilasciate** non hanno il suffisso `d`: ogni rilascio ha un tag Git (`v0.1`, `v0.2` …) e una release su GitHub con le novità in italiano e in inglese e l'APK firmato come allegato. Dopo un rilascio, la versione successiva è +0.1 con suffisso `d1`.
 - La versione è visibile nell'app, nella finestra *Impostazioni* (icona ingranaggio) della pagina dei server.
@@ -347,7 +347,7 @@ Alternatively you can open the folder in **Android Studio** and press *Run*.
 ./gradlew :app:bundleRelease
 ```
 
-The AAB is in `app/build/outputs/bundle/release/app-release.aab` and Gradle copies it automatically as `.DoNotDistribute/apk/StupiSDR.<YYYYMMDD>.<version>.aab`. The Console warning about "debug symbols" can be ignored: the only native code is a Jetpack Compose library. Every upload needs a higher `versionCode`: raise the `code` key in `version.properties`. The AAB is signed with the same key as the release APK (which acts as the upload key with *Play App Signing*). In the Console: *Test and release → Testing → Internal testing*, a tester list with your Google address, a new release with the AAB, then open the opt-in link on the phone; first uninstall the manually installed app (different signature and installer). For a published app Google also requires a privacy policy, the data safety declaration, the content rating and the foreground service declaration (`FOREGROUND_SERVICE_MEDIA_PLAYBACK`).
+The AAB is in `app/build/outputs/bundle/release/app-release.aab` and Gradle copies it automatically as `.DoNotDistribute/apk/StupiSDR.<YYYYMMDD>.<version>.aab`. The Console warning about "debug symbols" can be ignored: the only native code is a Jetpack Compose library. Every upload needs a higher `versionCode`: it rises by itself at every build (see below). The AAB is signed with the same key as the release APK (which acts as the upload key with *Play App Signing*). In the Console: *Test and release → Testing → Internal testing*, a tester list with your Google address, a new release with the AAB, then open the opt-in link on the phone; first uninstall the manually installed app (different signature and installer). For a published app Google also requires a privacy policy, the data safety declaration, the content rating and the foreground service declaration (`FOREGROUND_SERVICE_MEDIA_PLAYBACK`).
 
 <a id="en-version"></a>
 ## 7. Versioning
@@ -356,7 +356,7 @@ The AAB is in `app/build/outputs/bundle/release/app-release.aab` and Gradle copi
 - Versions are **decided by the author**; assistants can only propose them.
 - The displayed name is **build date + version**: `YYYYMMDD.version`, for example `20261108.0.1`.
 - **Debug** builds add the suffix `d` followed by an incremental number: `20261108.0.1d1`, `20261108.0.1d2` … The number restarts at 1 when the version changes.
-- The version number is in `version.properties` (with the `code` key for the Google Play `versionCode`); the debug counter is in `debug-build.properties` (not versioned) and increases at every successful `assembleDebug`.
+- The version number is in `version.properties`; the build counter N is in `debug-build.properties` (not versioned) and rises after every successful build. Version name and `versionCode` = (major×10+minor)×100 + N: **debug** `0.2d46` (code 246), **release APK** `0.2r46` (code 246), **Google Play** (AAB) `0.246` (code 246); 0.3 starts at code 300.
 - The debug APK is copied as `.DoNotDistribute/apk/StupiSDR.<version>.apk`.
 - **Released** versions have no `d` suffix: every release has a Git tag (`v0.1`, `v0.2` …) and a GitHub release with the news in Italian and English and the signed APK attached. After a release, the next version is +0.1 with the `d1` suffix.
 - The version is visible in the app, in the *Settings* dialog (gear icon) of the servers page.
