@@ -85,7 +85,6 @@ StupiSDR/
 ├─ README.md                    questo file (italiano + inglese)
 ├─ LICENSE                      testo della GNU GPL versione 3
 ├─ version.properties           numero di versione (es. version=0.1)
-├─ debug-build.properties       contatore delle build di debug (generato, non versionato)
 ├─ settings.gradle.kts, build.gradle.kts, gradle.properties
 ├─ gradlew, gradlew.bat, gradle/wrapper/      Gradle wrapper (Gradle 9.3.1)
 └─ app/
@@ -156,8 +155,8 @@ L'AAB è in `app/build/outputs/bundle/release/app-release.aab` e Gradle lo copia
 - Si parte da **0.1**. Modifiche minime: **+0.01** (0.11 … 0.19). Modifiche rilevanti: **+0.1** (0.2, 0.3 …).
 - Le versioni **le decide l'autore**; gli assistenti possono solo proporle.
 - Il nome mostrato è **data di compilazione + versione**: `AAAAMMGG.versione`, per esempio `20261108.0.1`.
-- Il numero di build N parte da 1 a ogni cambio di versione e sale dopo ogni build riuscita. Nome versione e `versionCode` = (maggiore×10+minore)×100 + N: **debug** `0.2d46` (code 246), **APK release** `0.2r46` (code 246), **Google Play** (AAB) `0.246` (code 246); la 0.3 parte da code 300.
-- Il numero di versione si trova in `version.properties`; il contatore N in `debug-build.properties` (non versionato).
+- Il numero di build N (chiave `build` di `version.properties`) non sale da solo: si alza a mano a ogni cambiamento importante e le build di debug ripetute riusano lo stesso N. Nome versione e `versionCode` = (maggiore×10+minore)×100 + N: **debug** `0.2d46` (code 246), **APK release** `0.2r46` (code 246), **Google Play** (AAB) `0.246` (code 246); la 0.3 parte da code 300.
+- Il numero di versione si trova in `version.properties`; la `build` N nello stesso file.
 - L'APK di debug viene copiato come `.DoNotDistribute/apk/StupiSDR.<versione>.apk`.
 - Le versioni **rilasciate** non hanno il suffisso `d`: ogni rilascio ha un tag Git (`v0.1`, `v0.2` …) e una release su GitHub con le novità in italiano e in inglese e l'APK firmato come allegato. Dopo un rilascio, la versione successiva è +0.1 con suffisso `d1`.
 - La versione è visibile nell'app, nella finestra *Impostazioni* (icona ingranaggio) della pagina dei server.
@@ -284,7 +283,6 @@ StupiSDR/
 ├─ README.md                    this file (Italian + English)
 ├─ LICENSE                      text of the GNU GPL version 3
 ├─ version.properties           version number (e.g. version=0.1)
-├─ debug-build.properties       debug build counter (generated, not versioned)
 ├─ settings.gradle.kts, build.gradle.kts, gradle.properties
 ├─ gradlew, gradlew.bat, gradle/wrapper/      Gradle wrapper (Gradle 9.3.1)
 └─ app/
@@ -355,8 +353,7 @@ The AAB is in `app/build/outputs/bundle/release/app-release.aab` and Gradle copi
 - It starts at **0.1**. Minimal changes: **+0.01** (0.11 … 0.19). Significant changes: **+0.1** (0.2, 0.3 …).
 - Versions are **decided by the author**; assistants can only propose them.
 - The displayed name is **build date + version**: `YYYYMMDD.version`, for example `20261108.0.1`.
-- **Debug** builds add the suffix `d` followed by an incremental number: `20261108.0.1d1`, `20261108.0.1d2` … The number restarts at 1 when the version changes.
-- The version number is in `version.properties`; the build counter N is in `debug-build.properties` (not versioned) and rises after every successful build. Version name and `versionCode` = (major×10+minor)×100 + N: **debug** `0.2d46` (code 246), **release APK** `0.2r46` (code 246), **Google Play** (AAB) `0.246` (code 246); 0.3 starts at code 300.
+- The version number is in `version.properties`; the build number N (`build` key) is in the same file and does not rise by itself: it is raised by hand at every important change, repeated debug builds reuse it. Version name and `versionCode` = (major×10+minor)×100 + N: **debug** `0.2d46` (code 246), **release APK** `0.2r46` (code 246), **Google Play** (AAB) `0.246` (code 246); 0.3 starts at code 300.
 - The debug APK is copied as `.DoNotDistribute/apk/StupiSDR.<version>.apk`.
 - **Released** versions have no `d` suffix: every release has a Git tag (`v0.1`, `v0.2` …) and a GitHub release with the news in Italian and English and the signed APK attached. After a release, the next version is +0.1 with the `d1` suffix.
 - The version is visible in the app, in the *Settings* dialog (gear icon) of the servers page.
