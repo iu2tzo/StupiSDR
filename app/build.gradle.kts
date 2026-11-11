@@ -99,6 +99,8 @@ val namedDebugApk = tasks.register<Copy>("namedDebugApk") {
     from(layout.buildDirectory.file("outputs/apk/debug/app-debug.apk"))
     into(rootProject.layout.projectDirectory.dir(".DoNotDistribute/apk"))
     rename { "StupiSDR." + buildDate + "." + baseVersion + "d" + debugN + ".apk" }
+    // elimina i vecchi APK "d" (resta solo quello appena creato)
+    doLast { destinationDir.listFiles()?.filter { Regex("""StupiSDR\..*d\d+\.apk""").matches(it.name) && !it.name.endsWith("d" + debugN + ".apk") }?.forEach { it.delete() } }
 }
 afterEvaluate { tasks.named("assembleDebug") { finalizedBy(namedDebugApk) } }
 
@@ -108,6 +110,8 @@ val namedReleaseApk = tasks.register<Copy>("namedReleaseApk") {
     from(layout.buildDirectory.file("outputs/apk/release/app-release.apk"))
     into(rootProject.layout.projectDirectory.dir(".DoNotDistribute/apk"))
     rename { "StupiSDR." + buildDate + "." + baseVersion + "r" + debugN + ".apk" }
+    // elimina i vecchi APK "r" (resta solo quello appena creato)
+    doLast { destinationDir.listFiles()?.filter { Regex("""StupiSDR\..*r\d+\.apk""").matches(it.name) && !it.name.endsWith("r" + debugN + ".apk") }?.forEach { it.delete() } }
 }
 afterEvaluate { tasks.named("assembleRelease") { finalizedBy(namedReleaseApk) } }
 
