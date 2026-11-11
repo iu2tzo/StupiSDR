@@ -33,6 +33,8 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.Star
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.heightIn
@@ -98,6 +100,15 @@ import kotlin.math.abs
 @Composable
 fun App() {
     val st by SdrEngine.state.collectAsState()
+    val appCtx = LocalContext.current
+    // all'avvio, con un server preferito, ci si collega subito (una volta sola); tornando indietro si vede l'elenco
+    LaunchedEffect(Unit) {
+        if (!SdrEngine.autoStartDone) {
+            SdrEngine.autoStartDone = true
+            if (SdrEngine.state.value.link == Link.Idle)
+                ServerStore(appCtx).preferred()?.let { SdrEngine.connect(it.url, it.name) }
+        }
+    }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         if (st.link == Link.Idle) ServerListScreen() else ReceiverScreen()
     }
@@ -112,6 +123,7 @@ fun ServerListScreen() {
     val ctx = LocalContext.current
     val store = remember { ServerStore(ctx) }
     var servers by remember { mutableStateOf(store.load()) }
+    var preferred by remember { mutableStateOf(store.preferredUrl) }
     var adding by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<SavedServer?>(null) }
     var deleting by remember { mutableStateOf<SavedServer?>(null) }
@@ -158,7 +170,7 @@ fun ServerListScreen() {
                     }
                 }
             } else {
-                Text("Tocca per connetterti, tieni premuto per modificare",
+                Text("Tocca per connetterti, tieni premuto per modificare, la stella imposta il server preferito (collegamento automatico)",
                     style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(10.dp))
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -174,8 +186,18 @@ fun ServerListScreen() {
                                 headlineContent = { Text(s.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                 supportingContent = { Text(s.url, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                                 trailingContent = {
-                                    IconButton(onClick = { deleting = s }) {
-                                        Icon(Icons.Filled.Delete, contentDescription = "Elimina")
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        val fav = preferred == s.url
+                                        IconButton(onClick = {
+                                            store.preferredUrl = if (fav) null else s.url; preferred = store.preferredUrl
+                                        }) {
+                                            Icon(if (fav) Icons.Filled.Star else Icons.Outlined.Star,
+                                                contentDescription = if (fav) "Togli dai preferiti" else "Imposta come preferito",
+                                                tint = if (fav) Color(0xFFFFB300) else MaterialTheme.colorScheme.onSurfaceVariant)
+                                        }
+                                        IconButton(onClick = { deleting = s }) {
+                                            Icon(Icons.Filled.Delete, contentDescription = "Elimina")
+                                        }
                                     }
                                 },
                                 colors = androidx.compose.material3.ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
@@ -198,7 +220,7 @@ fun ServerListScreen() {
             onDismissRequest = { deleting = null },
             title = { Text("Eliminare il server?") },
             text = { Text("${d.name.ifBlank { d.url }}\n${d.url}") },
-            confirmButton = { TextButton(onClick = { servers = store.remove(d); deleting = null }) { Text("Elimina") } },
+            confirmButton = { TextButton(onClick = { servers = store.remove(d); preferred = store.preferredUrl; deleting = null }) { Text("Elimina") } },
             dismissButton = { TextButton(onClick = { deleting = null }) { Text("Annulla") } },
         )
     }
@@ -217,6 +239,7 @@ fun ServerListScreen() {
             onDismiss = { editing = null },
             onSave = { name, url ->
                 servers = store.replace(old, SavedServer(name, url)); editing = null
+                store.replacePreferred(old, SavedServer(name, url)); preferred = store.preferredUrl
             })
     }
 }

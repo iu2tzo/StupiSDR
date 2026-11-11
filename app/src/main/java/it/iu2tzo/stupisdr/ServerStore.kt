@@ -34,5 +34,22 @@ class ServerStore(context: Context) {
     }
 
     fun remove(s: SavedServer): List<SavedServer> =
-        load().filterNot { it.url == s.url }.also(::save)
+        load().filterNot { it.url == s.url }.also {
+            save(it)
+            if (preferredUrl == s.url) preferredUrl = null
+        }
+
+    /** Server preferito: l'app vi si connette da sola all'avvio (telefono e Android Auto). */
+    var preferredUrl: String?
+        get() = prefs.getString("preferred", null)
+        set(v) { prefs.edit().apply { if (v == null) remove("preferred") else putString("preferred", v) }.apply() }
+
+    /** Il preferito, se esiste ancora nell'elenco. */
+    fun preferred(): SavedServer? = load().firstOrNull { it.url == preferredUrl }
+
+    /** Per Android Auto: il preferito, altrimenti il primo dell'elenco. */
+    fun autoServer(): SavedServer? = preferred() ?: load().firstOrNull()
+
+    /** Dopo la modifica di un server il preferito segue il nuovo indirizzo. */
+    fun replacePreferred(old: SavedServer, new: SavedServer) { if (preferredUrl == old.url) preferredUrl = new.url }
 }

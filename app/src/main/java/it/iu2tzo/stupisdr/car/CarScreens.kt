@@ -55,13 +55,18 @@ class CarMainScreen(ctx: CarContext) : Screen(ctx) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     init {
+        // all'apertura da Android Auto: collegamento al server preferito (o al primo dell'elenco)
+        if (SdrEngine.state.value.link == Link.Idle) {
+            SdrEngine.autoStartDone = true
+            ServerStore(carContext).autoServer()?.let { SdrEngine.connect(it.url, it.name) }
+        }
         lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
                 // Niente aggiornamenti continui (in guida l'host blocca l'app): solo collegamento, modo, profilo e bookmark;
                 // frequenza, TS, squelch e chi parla si aggiornano quando l'utente torna alla pagina dopo un'azione.
                 scope.launch {
                     SdrEngine.state
-                        .map { s -> listOf(s.link, s.error, s.mode, s.profileId, s.profiles.size, s.bookmarks.size, Math.round(s.freq), s.squelch, s.dmrFilter, s.meta) }
+                        .map { s -> listOf(s.link, s.error, s.serverUrl, s.mode, s.profileId, s.profiles.size, s.bookmarks.size, Math.round(s.freq), s.squelch, s.dmrFilter, s.meta) }
                         .distinctUntilChanged()
                         .drop(1)
                         // in guida l'host limita la frequenza degli aggiornamenti: un solo aggiornamento a cose ferme (debounce 2 s)
@@ -76,21 +81,12 @@ class CarMainScreen(ctx: CarContext) : Screen(ctx) {
 
     override fun onGetTemplate(): Template {
         val s = SdrEngine.state.value
-        return if (s.link == Link.Idle) serversTemplate() else receiverTemplate(s)
-    }
-
-    // ── nessuna connessione: elenco dei server salvati ───────────────────────
-    private fun serversTemplate(): Template {
-        val servers = ServerStore(carContext).load()
-        if (servers.isEmpty()) {
+        // la prima pagina è sempre il ricevitore; solo senza server salvati c'è un messaggio
+        if (s.link == Link.Idle && ServerStore(carContext).load().isEmpty()) {
             return MessageTemplate.Builder("Nessun server salvato. Aggiungi un server dall'app sul telefono.")
                 .setTitle("StupiSDR").setHeaderAction(Action.APP_ICON).build()
         }
-        val items = servers.map { sv ->
-            gridItem(carContext, sv.name.ifBlank { sv.url }, sv.url,
-                listener = OnClickListener { SdrEngine.connect(sv.url, sv.name) })
-        }
-        return gridScreen(carContext, "StupiSDR", items, "", root = true)
+        return receiverTemplate(s)
     }
 
     // ── pagina 2: ricevitore (griglia: ogni comando è a un solo tocco) ───────
@@ -133,8 +129,8 @@ class CarMainScreen(ctx: CarContext) : Screen(ctx) {
             }),
             gridItem(carContext, "Profilo", s.profile?.name ?: "—",
                 listener = OnClickListener { screenManager.push(ProfileScreen(carContext)) }),
-            gridItem(carContext, "Disconnetti", "Chiude il server",
-                listener = OnClickListener { SdrEngine.disconnect(); screenManager.popToRoot() }),
+            gridItem(carContext, "Cambio server", s.serverName.ifBlank { s.serverUrl }.ifBlank { "Non connesso" },
+                listener = OnClickListener { screenManager.push(ServerScreen(carContext)) }),
             gridItem(carContext, "Impostazioni", "auto ferma",
                 listener = ParkedOnlyOnClickListener.create { screenManager.push(SettingsScreen(carContext)) }),
         )
@@ -224,6 +220,21 @@ class FrequencyScreen(ctx: CarContext) : Screen(ctx) {
         }
         return SearchTemplate.Builder(callback).setSearchHint("MHz (145.5) o kHz (7100)")
             .setShowKeyboardByDefault(true).setHeaderAction(Action.BACK).build()
+    }
+}
+
+/** Server salvati sul telefono (griglia): la scelta collega e torna alla pagina principale. */
+class ServerScreen(ctx: CarContext) : Screen(ctx) {
+    override fun onGetTemplate(): Template {
+        val cur = SdrEngine.state.value.serverUrl
+        val items = ServerStore(carContext).load().map { sv ->
+            gridItem(carContext, sv.name.ifBlank { sv.url }, if (sv.url == cur) "Attivo" else "Connetti", on = sv.url == cur,
+                listener = OnClickListener {
+                    if (sv.url != cur || SdrEngine.state.value.link == Link.Idle) SdrEngine.connect(sv.url, sv.name)
+                    screenManager.pop()
+                })
+        }
+        return gridScreen(carContext, "Cambio server", items, "Nessun server salvato")
     }
 }
 

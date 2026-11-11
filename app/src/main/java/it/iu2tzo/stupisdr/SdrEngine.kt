@@ -130,6 +130,9 @@ object SdrEngine : OwrxClient.Callbacks {
     }
 
     // ── ciclo di vita ───────────────────────────────────────────────────────
+    /** Il collegamento automatico al server preferito avviene una sola volta per processo. */
+    @Volatile var autoStartDone = false
+
     fun connect(url: String, name: String) {
         disconnectInternal()
         userStopped = false; retries = 0
