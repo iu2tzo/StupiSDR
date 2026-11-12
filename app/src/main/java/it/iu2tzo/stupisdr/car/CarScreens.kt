@@ -111,7 +111,7 @@ class CarMainScreen(ctx: CarContext) : Screen(ctx) {
         }
         val items = listOf(
             gridItem(carContext, "Sintonia", status ?: freqText(s.freq), iconRes = R.drawable.ic_grid_wave, listener = OnClickListener { invalidate() }),
-            gridItem(carContext, "Modulazione", "$presetName - ${s.mode.uppercase()}", iconRes = R.drawable.ic_grid_wave, listener = OnClickListener { invalidate() }),
+            gridItem(carContext, "Preset - Modul.", "$presetName -${s.mode.uppercase()}", iconRes = R.drawable.ic_grid_wave, listener = OnClickListener { invalidate() }),
             gridItem(carContext, "Digitale", who, iconRes = R.drawable.ic_grid_wave, listener = OnClickListener { invalidate() }),
             gridItem(carContext, "Preset", if (s.bookmarks.isEmpty()) "Nessuno" else "${if (idx >= 0) idx + 1 else "—"}/${s.bookmarks.size}",
                 listener = OnClickListener {
