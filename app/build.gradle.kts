@@ -38,6 +38,10 @@ val signProps = Properties().apply {
 android {
     namespace = "it.iu2tzo.stupisdr"
     compileSdk = 36
+    // Libreria nativa stupidsp: SpeexDSP (third_party/speexdsp) per la riduzione del rumore, compilata con ndk-build
+    // (app/src/main/jni). L'NDK r28 allinea le librerie a 16 KB, richiesto da Google Play per il target 36.
+    ndkVersion = "28.2.13676358"
+    externalNativeBuild { ndkBuild { path = file("src/main/jni/Android.mk") } }
 
     defaultConfig {
         applicationId = "it.iu2tzo.stupisdr"
@@ -45,6 +49,7 @@ android {
         targetSdk = 36
         versionCode = versionCodeBase + debugN
         versionName = "$buildDate.$baseVersion$versionSuffix"
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
     signingConfigs {
@@ -61,7 +66,7 @@ android {
             if (!signProps.isEmpty) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
-            ndk { debugSymbolLevel = "SYMBOL_TABLE" }   // simboli per la Play Console (solo libreria nativa di Compose)
+            ndk { debugSymbolLevel = "SYMBOL_TABLE" }   // simboli per la Play Console (librerie native di Compose e stupidsp)
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }

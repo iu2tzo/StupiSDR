@@ -66,6 +66,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -478,6 +479,14 @@ private fun SettingsSheet(onDismiss: () -> Unit) {
                 { SdrEngine.setSquelch(if (it <= -145f) -150 else it.toInt()) }, valueRange = -150f..0f)
             FilledTonalButton(onClick = { SdrEngine.setSquelchFromSmeter() }, modifier = Modifier.fillMaxWidth()) {
                 Text("Imposta al livello attuale + 2 dB (${"%.0f".format(st.smeterDb)} dB)")
+            }
+            val denoise by SdrEngine.denoise.collectAsState()
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("Riduzione del rumore", style = MaterialTheme.typography.bodyLarge)
+                    Text("Solo modi analogici (NFM, AM, SSB, CW)", style = MaterialTheme.typography.labelMedium)
+                }
+                Switch(checked = denoise, onCheckedChange = { SdrEngine.setDenoise(it) })
             }
 
             Spacer(Modifier.height(8.dp))

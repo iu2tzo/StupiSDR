@@ -1,0 +1,2458 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-11-13T00:00:00Z",
+    "component": {
+      "type": "application",
+      "bom-ref": "it.iu2tzo.stupisdr",
+      "name": "StupiSDR",
+      "version": "0.2 (build 49)",
+      "licenses": [
+        {
+          "license": {
+            "id": "GPL-3.0-only"
+          }
+        }
+      ],
+      "supplier": {
+        "name": "IU2TZO Antonio"
+      }
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:github/xiph/speexdsp@7a158783df74efe7c2d1c6ee8363c1e695c71226",
+      "name": "SpeexDSP",
+      "version": "1.2.1",
+      "description": "Audio preprocessor (noise suppression), built as native library libstupidsp.so for arm64-v8a and armeabi-v7a",
+      "supplier": {
+        "name": "Xiph.Org Foundation",
+        "url": [
+          "https://www.xiph.org/"
+        ]
+      },
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "purl": "pkg:github/xiph/speexdsp@7a158783df74efe7c2d1c6ee8363c1e695c71226",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/xiph/speexdsp"
+        }
+      ],
+      "properties": [
+        {
+          "name": "stupisdr:location",
+          "value": "third_party/speexdsp"
+        },
+        {
+          "name": "stupisdr:modified",
+          "value": "false"
+        },
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.activity/activity@1.11.0",
+      "group": "androidx.activity",
+      "name": "activity",
+      "version": "1.11.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.activity/activity@1.11.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.activity/activity-compose@1.11.0",
+      "group": "androidx.activity",
+      "name": "activity-compose",
+      "version": "1.11.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.activity/activity-compose@1.11.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.activity/activity-ktx@1.11.0",
+      "group": "androidx.activity",
+      "name": "activity-ktx",
+      "version": "1.11.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.activity/activity-ktx@1.11.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.annotation/annotation@1.9.1",
+      "group": "androidx.annotation",
+      "name": "annotation",
+      "version": "1.9.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.annotation/annotation@1.9.1",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.annotation/annotation-experimental@1.4.1",
+      "group": "androidx.annotation",
+      "name": "annotation-experimental",
+      "version": "1.4.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.annotation/annotation-experimental@1.4.1",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.annotation/annotation-jvm@1.9.1",
+      "group": "androidx.annotation",
+      "name": "annotation-jvm",
+      "version": "1.9.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.annotation/annotation-jvm@1.9.1",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.arch.core/core-common@2.2.0",
+      "group": "androidx.arch.core",
+      "name": "core-common",
+      "version": "2.2.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.arch.core/core-common@2.2.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.arch.core/core-runtime@2.2.0",
+      "group": "androidx.arch.core",
+      "name": "core-runtime",
+      "version": "2.2.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.arch.core/core-runtime@2.2.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.autofill/autofill@1.0.0",
+      "group": "androidx.autofill",
+      "name": "autofill",
+      "version": "1.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.autofill/autofill@1.0.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.car.app/app@1.7.0",
+      "group": "androidx.car.app",
+      "name": "app",
+      "version": "1.7.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.car.app/app@1.7.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.collection/collection@1.5.0",
+      "group": "androidx.collection",
+      "name": "collection",
+      "version": "1.5.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.collection/collection@1.5.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.collection/collection-jvm@1.5.0",
+      "group": "androidx.collection",
+      "name": "collection-jvm",
+      "version": "1.5.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.collection/collection-jvm@1.5.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.collection/collection-ktx@1.5.0",
+      "group": "androidx.collection",
+      "name": "collection-ktx",
+      "version": "1.5.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.collection/collection-ktx@1.5.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose/compose-bom@2025.10.01",
+      "group": "androidx.compose",
+      "name": "compose-bom",
+      "version": "2025.10.01",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose/compose-bom@2025.10.01",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.animation/animation@1.9.4",
+      "group": "androidx.compose.animation",
+      "name": "animation",
+      "version": "1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.animation/animation@1.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.animation/animation-android@1.9.4",
+      "group": "androidx.compose.animation",
+      "name": "animation-android",
+      "version": "1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.animation/animation-android@1.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.animation/animation-core@1.9.4",
+      "group": "androidx.compose.animation",
+      "name": "animation-core",
+      "version": "1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.animation/animation-core@1.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.animation/animation-core-android@1.9.4",
+      "group": "androidx.compose.animation",
+      "name": "animation-core-android",
+      "version": "1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.animation/animation-core-android@1.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.foundation/foundation@1.9.4",
+      "group": "androidx.compose.foundation",
+      "name": "foundation",
+      "version": "1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.foundation/foundation@1.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.foundation/foundation-android@1.9.4",
+      "group": "androidx.compose.foundation",
+      "name": "foundation-android",
+      "version": "1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.foundation/foundation-android@1.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.foundation/foundation-layout@1.9.4",
+      "group": "androidx.compose.foundation",
+      "name": "foundation-layout",
+      "version": "1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.foundation/foundation-layout@1.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.foundation/foundation-layout-android@1.9.4",
+      "group": "androidx.compose.foundation",
+      "name": "foundation-layout-android",
+      "version": "1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.foundation/foundation-layout-android@1.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.material/material-icons-core@1.7.8",
+      "group": "androidx.compose.material",
+      "name": "material-icons-core",
+      "version": "1.7.8",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.material/material-icons-core@1.7.8",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.material/material-icons-core-android@1.7.8",
+      "group": "androidx.compose.material",
+      "name": "material-icons-core-android",
+      "version": "1.7.8",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.material/material-icons-core-android@1.7.8",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.material/material-ripple@1.9.4",
+      "group": "androidx.compose.material",
+      "name": "material-ripple",
+      "version": "1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.material/material-ripple@1.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.material/material-ripple-android@1.9.4",
+      "group": "androidx.compose.material",
+      "name": "material-ripple-android",
+      "version": "1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.material/material-ripple-android@1.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.material3/material3@1.4.0",
+      "group": "androidx.compose.material3",
+      "name": "material3",
+      "version": "1.4.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.material3/material3@1.4.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.material3/material3-android@1.4.0",
+      "group": "androidx.compose.material3",
+      "name": "material3-android",
+      "version": "1.4.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.material3/material3-android@1.4.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.runtime/runtime@1.9.4",
+      "group": "androidx.compose.runtime",
+      "name": "runtime",
+      "version": "1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.runtime/runtime@1.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.runtime/runtime-android@1.9.4",
+      "group": "androidx.compose.runtime",
+      "name": "runtime-android",
+      "version": "1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.runtime/runtime-android@1.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.runtime/runtime-annotation@1.9.4",
+      "group": "androidx.compose.runtime",
+      "name": "runtime-annotation",
+      "version": "1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.runtime/runtime-annotation@1.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.runtime/runtime-annotation-android@1.9.4",
+      "group": "androidx.compose.runtime",
+      "name": "runtime-annotation-android",
+      "version": "1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.runtime/runtime-annotation-android@1.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.runtime/runtime-saveable@1.9.4",
+      "group": "androidx.compose.runtime",
+      "name": "runtime-saveable",
+      "version": "1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.runtime/runtime-saveable@1.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.runtime/runtime-saveable-android@1.9.4",
+      "group": "androidx.compose.runtime",
+      "name": "runtime-saveable-android",
+      "version": "1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.runtime/runtime-saveable-android@1.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.ui/ui@1.9.4",
+      "group": "androidx.compose.ui",
+      "name": "ui",
+      "version": "1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.ui/ui@1.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.ui/ui-android@1.9.4",
+      "group": "androidx.compose.ui",
+      "name": "ui-android",
+      "version": "1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.ui/ui-android@1.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.ui/ui-geometry@1.9.4",
+      "group": "androidx.compose.ui",
+      "name": "ui-geometry",
+      "version": "1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.ui/ui-geometry@1.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.ui/ui-geometry-android@1.9.4",
+      "group": "androidx.compose.ui",
+      "name": "ui-geometry-android",
+      "version": "1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.ui/ui-geometry-android@1.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.ui/ui-graphics@1.9.4",
+      "group": "androidx.compose.ui",
+      "name": "ui-graphics",
+      "version": "1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.ui/ui-graphics@1.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.ui/ui-graphics-android@1.9.4",
+      "group": "androidx.compose.ui",
+      "name": "ui-graphics-android",
+      "version": "1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.ui/ui-graphics-android@1.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.ui/ui-text@1.9.4",
+      "group": "androidx.compose.ui",
+      "name": "ui-text",
+      "version": "1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.ui/ui-text@1.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.ui/ui-text-android@1.9.4",
+      "group": "androidx.compose.ui",
+      "name": "ui-text-android",
+      "version": "1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.ui/ui-text-android@1.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.ui/ui-tooling-preview@1.9.4",
+      "group": "androidx.compose.ui",
+      "name": "ui-tooling-preview",
+      "version": "1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.ui/ui-tooling-preview@1.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.ui/ui-tooling-preview-android@1.9.4",
+      "group": "androidx.compose.ui",
+      "name": "ui-tooling-preview-android",
+      "version": "1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.ui/ui-tooling-preview-android@1.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.ui/ui-unit@1.9.4",
+      "group": "androidx.compose.ui",
+      "name": "ui-unit",
+      "version": "1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.ui/ui-unit@1.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.ui/ui-unit-android@1.9.4",
+      "group": "androidx.compose.ui",
+      "name": "ui-unit-android",
+      "version": "1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.ui/ui-unit-android@1.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.ui/ui-util@1.9.4",
+      "group": "androidx.compose.ui",
+      "name": "ui-util",
+      "version": "1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.ui/ui-util@1.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.compose.ui/ui-util-android@1.9.4",
+      "group": "androidx.compose.ui",
+      "name": "ui-util-android",
+      "version": "1.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.compose.ui/ui-util-android@1.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.concurrent/concurrent-futures@1.1.0",
+      "group": "androidx.concurrent",
+      "name": "concurrent-futures",
+      "version": "1.1.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.concurrent/concurrent-futures@1.1.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.core/core@1.17.0",
+      "group": "androidx.core",
+      "name": "core",
+      "version": "1.17.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.core/core@1.17.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.core/core-ktx@1.17.0",
+      "group": "androidx.core",
+      "name": "core-ktx",
+      "version": "1.17.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.core/core-ktx@1.17.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.core/core-viewtree@1.0.0",
+      "group": "androidx.core",
+      "name": "core-viewtree",
+      "version": "1.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.core/core-viewtree@1.0.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.customview/customview-poolingcontainer@1.0.0",
+      "group": "androidx.customview",
+      "name": "customview-poolingcontainer",
+      "version": "1.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.customview/customview-poolingcontainer@1.0.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.emoji2/emoji2@1.4.0",
+      "group": "androidx.emoji2",
+      "name": "emoji2",
+      "version": "1.4.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.emoji2/emoji2@1.4.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.graphics/graphics-path@1.0.1",
+      "group": "androidx.graphics",
+      "name": "graphics-path",
+      "version": "1.0.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.graphics/graphics-path@1.0.1",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.interpolator/interpolator@1.0.0",
+      "group": "androidx.interpolator",
+      "name": "interpolator",
+      "version": "1.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.interpolator/interpolator@1.0.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.lifecycle/lifecycle-common@2.9.4",
+      "group": "androidx.lifecycle",
+      "name": "lifecycle-common",
+      "version": "2.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.lifecycle/lifecycle-common@2.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.lifecycle/lifecycle-common-java8@2.9.4",
+      "group": "androidx.lifecycle",
+      "name": "lifecycle-common-java8",
+      "version": "2.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.lifecycle/lifecycle-common-java8@2.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.lifecycle/lifecycle-common-jvm@2.9.4",
+      "group": "androidx.lifecycle",
+      "name": "lifecycle-common-jvm",
+      "version": "2.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.lifecycle/lifecycle-common-jvm@2.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.lifecycle/lifecycle-livedata-core@2.9.4",
+      "group": "androidx.lifecycle",
+      "name": "lifecycle-livedata-core",
+      "version": "2.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.lifecycle/lifecycle-livedata-core@2.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.lifecycle/lifecycle-process@2.9.4",
+      "group": "androidx.lifecycle",
+      "name": "lifecycle-process",
+      "version": "2.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.lifecycle/lifecycle-process@2.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.lifecycle/lifecycle-runtime@2.9.4",
+      "group": "androidx.lifecycle",
+      "name": "lifecycle-runtime",
+      "version": "2.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.lifecycle/lifecycle-runtime@2.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.lifecycle/lifecycle-runtime-android@2.9.4",
+      "group": "androidx.lifecycle",
+      "name": "lifecycle-runtime-android",
+      "version": "2.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.lifecycle/lifecycle-runtime-android@2.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.lifecycle/lifecycle-runtime-compose@2.9.4",
+      "group": "androidx.lifecycle",
+      "name": "lifecycle-runtime-compose",
+      "version": "2.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.lifecycle/lifecycle-runtime-compose@2.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.lifecycle/lifecycle-runtime-compose-android@2.9.4",
+      "group": "androidx.lifecycle",
+      "name": "lifecycle-runtime-compose-android",
+      "version": "2.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.lifecycle/lifecycle-runtime-compose-android@2.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.lifecycle/lifecycle-runtime-ktx@2.9.4",
+      "group": "androidx.lifecycle",
+      "name": "lifecycle-runtime-ktx",
+      "version": "2.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.lifecycle/lifecycle-runtime-ktx@2.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.lifecycle/lifecycle-runtime-ktx-android@2.9.4",
+      "group": "androidx.lifecycle",
+      "name": "lifecycle-runtime-ktx-android",
+      "version": "2.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.lifecycle/lifecycle-runtime-ktx-android@2.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.lifecycle/lifecycle-viewmodel@2.9.4",
+      "group": "androidx.lifecycle",
+      "name": "lifecycle-viewmodel",
+      "version": "2.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.lifecycle/lifecycle-viewmodel@2.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.lifecycle/lifecycle-viewmodel-android@2.9.4",
+      "group": "androidx.lifecycle",
+      "name": "lifecycle-viewmodel-android",
+      "version": "2.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.lifecycle/lifecycle-viewmodel-android@2.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.lifecycle/lifecycle-viewmodel-ktx@2.9.4",
+      "group": "androidx.lifecycle",
+      "name": "lifecycle-viewmodel-ktx",
+      "version": "2.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.lifecycle/lifecycle-viewmodel-ktx@2.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.lifecycle/lifecycle-viewmodel-savedstate@2.9.4",
+      "group": "androidx.lifecycle",
+      "name": "lifecycle-viewmodel-savedstate",
+      "version": "2.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.lifecycle/lifecycle-viewmodel-savedstate@2.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.lifecycle/lifecycle-viewmodel-savedstate-android@2.9.4",
+      "group": "androidx.lifecycle",
+      "name": "lifecycle-viewmodel-savedstate-android",
+      "version": "2.9.4",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.lifecycle/lifecycle-viewmodel-savedstate-android@2.9.4",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.media/media@1.6.0",
+      "group": "androidx.media",
+      "name": "media",
+      "version": "1.6.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.media/media@1.6.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.profileinstaller/profileinstaller@1.4.0",
+      "group": "androidx.profileinstaller",
+      "name": "profileinstaller",
+      "version": "1.4.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.profileinstaller/profileinstaller@1.4.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.savedstate/savedstate@1.3.3",
+      "group": "androidx.savedstate",
+      "name": "savedstate",
+      "version": "1.3.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.savedstate/savedstate@1.3.3",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.savedstate/savedstate-android@1.3.3",
+      "group": "androidx.savedstate",
+      "name": "savedstate-android",
+      "version": "1.3.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.savedstate/savedstate-android@1.3.3",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.savedstate/savedstate-compose@1.3.3",
+      "group": "androidx.savedstate",
+      "name": "savedstate-compose",
+      "version": "1.3.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.savedstate/savedstate-compose@1.3.3",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.savedstate/savedstate-compose-android@1.3.3",
+      "group": "androidx.savedstate",
+      "name": "savedstate-compose-android",
+      "version": "1.3.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.savedstate/savedstate-compose-android@1.3.3",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.savedstate/savedstate-ktx@1.3.3",
+      "group": "androidx.savedstate",
+      "name": "savedstate-ktx",
+      "version": "1.3.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.savedstate/savedstate-ktx@1.3.3",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.startup/startup-runtime@1.1.1",
+      "group": "androidx.startup",
+      "name": "startup-runtime",
+      "version": "1.1.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.startup/startup-runtime@1.1.1",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.tracing/tracing@1.2.0",
+      "group": "androidx.tracing",
+      "name": "tracing",
+      "version": "1.2.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.tracing/tracing@1.2.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/androidx.versionedparcelable/versionedparcelable@1.1.1",
+      "group": "androidx.versionedparcelable",
+      "name": "versionedparcelable",
+      "version": "1.1.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/androidx.versionedparcelable/versionedparcelable@1.1.1",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/com.google.code.findbugs/jsr305@3.0.2",
+      "group": "com.google.code.findbugs",
+      "name": "jsr305",
+      "version": "3.0.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "purl": "pkg:maven/com.google.code.findbugs/jsr305@3.0.2",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/com.google.errorprone/error_prone_annotations@2.11.0",
+      "group": "com.google.errorprone",
+      "name": "error_prone_annotations",
+      "version": "2.11.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/com.google.errorprone/error_prone_annotations@2.11.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/com.google.guava/failureaccess@1.0.1",
+      "group": "com.google.guava",
+      "name": "failureaccess",
+      "version": "1.0.1",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/com.google.guava/failureaccess@1.0.1",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/com.google.guava/guava@31.1-android",
+      "group": "com.google.guava",
+      "name": "guava",
+      "version": "31.1-android",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/com.google.guava/guava@31.1-android",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/com.google.j2objc/j2objc-annotations@1.3",
+      "group": "com.google.j2objc",
+      "name": "j2objc-annotations",
+      "version": "1.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/com.google.j2objc/j2objc-annotations@1.3",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/com.squareup.okhttp3/okhttp@4.12.0",
+      "group": "com.squareup.okhttp3",
+      "name": "okhttp",
+      "version": "4.12.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/com.squareup.okhttp3/okhttp@4.12.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/com.squareup.okio/okio@3.6.0",
+      "group": "com.squareup.okio",
+      "name": "okio",
+      "version": "3.6.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/com.squareup.okio/okio@3.6.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/com.squareup.okio/okio-jvm@3.6.0",
+      "group": "com.squareup.okio",
+      "name": "okio-jvm",
+      "version": "3.6.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/com.squareup.okio/okio-jvm@3.6.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.checkerframework/checker-qual@3.12.0",
+      "group": "org.checkerframework",
+      "name": "checker-qual",
+      "version": "3.12.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:maven/org.checkerframework/checker-qual@3.12.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.jetbrains/annotations@23.0.0",
+      "group": "org.jetbrains",
+      "name": "annotations",
+      "version": "23.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/org.jetbrains/annotations@23.0.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.3.0",
+      "group": "org.jetbrains.kotlin",
+      "name": "kotlin-stdlib",
+      "version": "2.3.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.3.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-common@2.3.0",
+      "group": "org.jetbrains.kotlin",
+      "name": "kotlin-stdlib-common",
+      "version": "2.3.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-common@2.3.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk7@1.9.10",
+      "group": "org.jetbrains.kotlin",
+      "name": "kotlin-stdlib-jdk7",
+      "version": "1.9.10",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk7@1.9.10",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk8@1.9.10",
+      "group": "org.jetbrains.kotlin",
+      "name": "kotlin-stdlib-jdk8",
+      "version": "1.9.10",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk8@1.9.10",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-android@1.10.2",
+      "group": "org.jetbrains.kotlinx",
+      "name": "kotlinx-coroutines-android",
+      "version": "1.10.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-android@1.10.2",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-bom@1.10.2",
+      "group": "org.jetbrains.kotlinx",
+      "name": "kotlinx-coroutines-bom",
+      "version": "1.10.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-bom@1.10.2",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-core@1.10.2",
+      "group": "org.jetbrains.kotlinx",
+      "name": "kotlinx-coroutines-core",
+      "version": "1.10.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-core@1.10.2",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm@1.10.2",
+      "group": "org.jetbrains.kotlinx",
+      "name": "kotlinx-coroutines-core-jvm",
+      "version": "1.10.2",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm@1.10.2",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.jetbrains.kotlinx/kotlinx-serialization-bom@1.7.3",
+      "group": "org.jetbrains.kotlinx",
+      "name": "kotlinx-serialization-bom",
+      "version": "1.7.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/org.jetbrains.kotlinx/kotlinx-serialization-bom@1.7.3",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.jetbrains.kotlinx/kotlinx-serialization-core@1.7.3",
+      "group": "org.jetbrains.kotlinx",
+      "name": "kotlinx-serialization-core",
+      "version": "1.7.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/org.jetbrains.kotlinx/kotlinx-serialization-core@1.7.3",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.jetbrains.kotlinx/kotlinx-serialization-core-jvm@1.7.3",
+      "group": "org.jetbrains.kotlinx",
+      "name": "kotlinx-serialization-core-jvm",
+      "version": "1.7.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/org.jetbrains.kotlinx/kotlinx-serialization-core-jvm@1.7.3",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:maven/org.jspecify/jspecify@1.0.0",
+      "group": "org.jspecify",
+      "name": "jspecify",
+      "version": "1.0.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "purl": "pkg:maven/org.jspecify/jspecify@1.0.0",
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "shipped (Gradle runtime dependency; R8 may remove unused parts)"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "pkg:generic/android-gradle-plugin@9.0.1",
+      "name": "Android Gradle Plugin",
+      "version": "9.0.1",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "build tool, not shipped"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "pkg:generic/kotlin-gradle-plugin-(compose-compiler)@2.3.0",
+      "name": "Kotlin Gradle plugin (Compose compiler)",
+      "version": "2.3.0",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "build tool, not shipped"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "pkg:generic/gradle@9.3.1",
+      "name": "Gradle",
+      "version": "9.3.1",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "build tool, not shipped"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "pkg:generic/android-ndk@28.2.13676358",
+      "name": "Android NDK",
+      "version": "28.2.13676358",
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0 con eccezione LLVM / with LLVM exception"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "build tool, not shipped"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "pkg:generic/jdk@17",
+      "name": "JDK",
+      "version": "17",
+      "licenses": [
+        {
+          "license": {
+            "name": "GPL-2.0 con Classpath Exception / with Classpath Exception (OpenJDK)"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "stupisdr:scope",
+          "value": "build tool, not shipped"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "it.iu2tzo.stupisdr",
+      "dependsOn": [
+        "pkg:github/xiph/speexdsp@7a158783df74efe7c2d1c6ee8363c1e695c71226",
+        "pkg:maven/androidx.activity/activity@1.11.0",
+        "pkg:maven/androidx.activity/activity-compose@1.11.0",
+        "pkg:maven/androidx.activity/activity-ktx@1.11.0",
+        "pkg:maven/androidx.annotation/annotation@1.9.1",
+        "pkg:maven/androidx.annotation/annotation-experimental@1.4.1",
+        "pkg:maven/androidx.annotation/annotation-jvm@1.9.1",
+        "pkg:maven/androidx.arch.core/core-common@2.2.0",
+        "pkg:maven/androidx.arch.core/core-runtime@2.2.0",
+        "pkg:maven/androidx.autofill/autofill@1.0.0",
+        "pkg:maven/androidx.car.app/app@1.7.0",
+        "pkg:maven/androidx.collection/collection@1.5.0",
+        "pkg:maven/androidx.collection/collection-jvm@1.5.0",
+        "pkg:maven/androidx.collection/collection-ktx@1.5.0",
+        "pkg:maven/androidx.compose/compose-bom@2025.10.01",
+        "pkg:maven/androidx.compose.animation/animation@1.9.4",
+        "pkg:maven/androidx.compose.animation/animation-android@1.9.4",
+        "pkg:maven/androidx.compose.animation/animation-core@1.9.4",
+        "pkg:maven/androidx.compose.animation/animation-core-android@1.9.4",
+        "pkg:maven/androidx.compose.foundation/foundation@1.9.4",
+        "pkg:maven/androidx.compose.foundation/foundation-android@1.9.4",
+        "pkg:maven/androidx.compose.foundation/foundation-layout@1.9.4",
+        "pkg:maven/androidx.compose.foundation/foundation-layout-android@1.9.4",
+        "pkg:maven/androidx.compose.material/material-icons-core@1.7.8",
+        "pkg:maven/androidx.compose.material/material-icons-core-android@1.7.8",
+        "pkg:maven/androidx.compose.material/material-ripple@1.9.4",
+        "pkg:maven/androidx.compose.material/material-ripple-android@1.9.4",
+        "pkg:maven/androidx.compose.material3/material3@1.4.0",
+        "pkg:maven/androidx.compose.material3/material3-android@1.4.0",
+        "pkg:maven/androidx.compose.runtime/runtime@1.9.4",
+        "pkg:maven/androidx.compose.runtime/runtime-android@1.9.4",
+        "pkg:maven/androidx.compose.runtime/runtime-annotation@1.9.4",
+        "pkg:maven/androidx.compose.runtime/runtime-annotation-android@1.9.4",
+        "pkg:maven/androidx.compose.runtime/runtime-saveable@1.9.4",
+        "pkg:maven/androidx.compose.runtime/runtime-saveable-android@1.9.4",
+        "pkg:maven/androidx.compose.ui/ui@1.9.4",
+        "pkg:maven/androidx.compose.ui/ui-android@1.9.4",
+        "pkg:maven/androidx.compose.ui/ui-geometry@1.9.4",
+        "pkg:maven/androidx.compose.ui/ui-geometry-android@1.9.4",
+        "pkg:maven/androidx.compose.ui/ui-graphics@1.9.4",
+        "pkg:maven/androidx.compose.ui/ui-graphics-android@1.9.4",
+        "pkg:maven/androidx.compose.ui/ui-text@1.9.4",
+        "pkg:maven/androidx.compose.ui/ui-text-android@1.9.4",
+        "pkg:maven/androidx.compose.ui/ui-tooling-preview@1.9.4",
+        "pkg:maven/androidx.compose.ui/ui-tooling-preview-android@1.9.4",
+        "pkg:maven/androidx.compose.ui/ui-unit@1.9.4",
+        "pkg:maven/androidx.compose.ui/ui-unit-android@1.9.4",
+        "pkg:maven/androidx.compose.ui/ui-util@1.9.4",
+        "pkg:maven/androidx.compose.ui/ui-util-android@1.9.4",
+        "pkg:maven/androidx.concurrent/concurrent-futures@1.1.0",
+        "pkg:maven/androidx.core/core@1.17.0",
+        "pkg:maven/androidx.core/core-ktx@1.17.0",
+        "pkg:maven/androidx.core/core-viewtree@1.0.0",
+        "pkg:maven/androidx.customview/customview-poolingcontainer@1.0.0",
+        "pkg:maven/androidx.emoji2/emoji2@1.4.0",
+        "pkg:maven/androidx.graphics/graphics-path@1.0.1",
+        "pkg:maven/androidx.interpolator/interpolator@1.0.0",
+        "pkg:maven/androidx.lifecycle/lifecycle-common@2.9.4",
+        "pkg:maven/androidx.lifecycle/lifecycle-common-java8@2.9.4",
+        "pkg:maven/androidx.lifecycle/lifecycle-common-jvm@2.9.4",
+        "pkg:maven/androidx.lifecycle/lifecycle-livedata-core@2.9.4",
+        "pkg:maven/androidx.lifecycle/lifecycle-process@2.9.4",
+        "pkg:maven/androidx.lifecycle/lifecycle-runtime@2.9.4",
+        "pkg:maven/androidx.lifecycle/lifecycle-runtime-android@2.9.4",
+        "pkg:maven/androidx.lifecycle/lifecycle-runtime-compose@2.9.4",
+        "pkg:maven/androidx.lifecycle/lifecycle-runtime-compose-android@2.9.4",
+        "pkg:maven/androidx.lifecycle/lifecycle-runtime-ktx@2.9.4",
+        "pkg:maven/androidx.lifecycle/lifecycle-runtime-ktx-android@2.9.4",
+        "pkg:maven/androidx.lifecycle/lifecycle-viewmodel@2.9.4",
+        "pkg:maven/androidx.lifecycle/lifecycle-viewmodel-android@2.9.4",
+        "pkg:maven/androidx.lifecycle/lifecycle-viewmodel-ktx@2.9.4",
+        "pkg:maven/androidx.lifecycle/lifecycle-viewmodel-savedstate@2.9.4",
+        "pkg:maven/androidx.lifecycle/lifecycle-viewmodel-savedstate-android@2.9.4",
+        "pkg:maven/androidx.media/media@1.6.0",
+        "pkg:maven/androidx.profileinstaller/profileinstaller@1.4.0",
+        "pkg:maven/androidx.savedstate/savedstate@1.3.3",
+        "pkg:maven/androidx.savedstate/savedstate-android@1.3.3",
+        "pkg:maven/androidx.savedstate/savedstate-compose@1.3.3",
+        "pkg:maven/androidx.savedstate/savedstate-compose-android@1.3.3",
+        "pkg:maven/androidx.savedstate/savedstate-ktx@1.3.3",
+        "pkg:maven/androidx.startup/startup-runtime@1.1.1",
+        "pkg:maven/androidx.tracing/tracing@1.2.0",
+        "pkg:maven/androidx.versionedparcelable/versionedparcelable@1.1.1",
+        "pkg:maven/com.google.code.findbugs/jsr305@3.0.2",
+        "pkg:maven/com.google.errorprone/error_prone_annotations@2.11.0",
+        "pkg:maven/com.google.guava/failureaccess@1.0.1",
+        "pkg:maven/com.google.guava/guava@31.1-android",
+        "pkg:maven/com.google.j2objc/j2objc-annotations@1.3",
+        "pkg:maven/com.squareup.okhttp3/okhttp@4.12.0",
+        "pkg:maven/com.squareup.okio/okio@3.6.0",
+        "pkg:maven/com.squareup.okio/okio-jvm@3.6.0",
+        "pkg:maven/org.checkerframework/checker-qual@3.12.0",
+        "pkg:maven/org.jetbrains/annotations@23.0.0",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib@2.3.0",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-common@2.3.0",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk7@1.9.10",
+        "pkg:maven/org.jetbrains.kotlin/kotlin-stdlib-jdk8@1.9.10",
+        "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-android@1.10.2",
+        "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-bom@1.10.2",
+        "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-core@1.10.2",
+        "pkg:maven/org.jetbrains.kotlinx/kotlinx-coroutines-core-jvm@1.10.2",
+        "pkg:maven/org.jetbrains.kotlinx/kotlinx-serialization-bom@1.7.3",
+        "pkg:maven/org.jetbrains.kotlinx/kotlinx-serialization-core@1.7.3",
+        "pkg:maven/org.jetbrains.kotlinx/kotlinx-serialization-core-jvm@1.7.3",
+        "pkg:maven/org.jspecify/jspecify@1.0.0"
+      ]
+    }
+  ]
+}

@@ -116,8 +116,21 @@ object SdrEngine : OwrxClient.Callbacks {
     fun init(context: Context) {
         if (::app.isInitialized) return
         app = context.applicationContext
+        _denoise.value = prefs.getBoolean("denoise", false)
         _theme.value = runCatching { ThemeMode.valueOf(prefs.getString("theme", "System")!!) }.getOrDefault(ThemeMode.System)
     }
+
+    private val _denoise = MutableStateFlow(false)
+    /** Riduzione del rumore (SpeexDSP) sull'audio dei modi analogici. */
+    val denoise: StateFlow<Boolean> = _denoise.asStateFlow()
+
+    fun setDenoise(on: Boolean) {
+        _denoise.value = on
+        prefs.edit().putBoolean("denoise", on).apply()
+    }
+
+    /** Modi analogici sui quali la riduzione del rumore ha senso (la voce digitale è già pulita, il resto non è voce). */
+    private val denoiseModes = setOf("nfm", "am", "sam", "lsb", "usb", "cw")
 
     fun setTheme(m: ThemeMode) {
         _theme.value = m
@@ -144,7 +157,10 @@ object SdrEngine : OwrxClient.Callbacks {
     private fun open() {
         started = false
         waterfall.clear()
-        player = AudioPlayer().also { it.volume = _state.value.volume; it.duck = duck }
+        player = AudioPlayer().also {
+            it.volume = _state.value.volume; it.duck = duck
+            it.denoiseOn = { _denoise.value && _state.value.mode in denoiseModes }
+        }
         _state.update { it.copy(link = Link.Connecting, error = null, serverName = lastName, serverUrl = lastUrl,
             profiles = emptyList(), modes = emptyList(), smeterDb = -130f, meta = emptyMap(), dmrFilter = 3, activeBookmark = null) }
         dmrManual = null

@@ -41,7 +41,7 @@ Funzioni della versione attuale:
 - numero di versione e data di compilazione nelle impostazioni;
 - **Modi digitali (DMR, D-Star, NXDN, YSF, P25, M17)**: sotto la frequenza una riga con TG o room e nome di chi modula; per DMR, alla prima portante dopo un cambio di frequenza si sceglie una sola volta lo slot che modula (se modulano entrambi, TS2) e da lì in poi la scelta è manuale: il tasto mostra il TS ascoltato e due pallini (verde = sta modulando, nero = muto) e un tocco passa all'altro slot. I bookmark si scelgono da un foglio che sale dal basso, come i profili.
 - **Interfaccia di sintonia**: frequenza mostrata in GHz (6 decimali), MHz (4) o kHz (2); la finestra di inserimento propone la frequenza attuale; la scala in frequenza (tacche grandi con etichetta e tacche piccole) è appoggiata alla cascata e i triangoli gialli sulla scala indicano la posizione dei bookmark; dopo la scelta di un bookmark il suo nome compare sul pulsante (un cambio di frequenza riporta la scritta "Bookmark (n)"); un tocco sulla cascata non cambia frequenza (si sintonizza dallo spettro, in alto); l'eliminazione di un server chiede conferma.
-- **in sviluppo (0.2): integrazione con Android Auto**, tutta a griglie di bottoni (gli elenchi in marcia vengono bloccati da Android Auto). Si apre direttamente sul ricevitore, collegato al server preferito (o al primo dell'elenco). Pagina principale: **Sintonia** (frequenza), **Preset - Modul.** (nome del preset di 7 caratteri e modo), **Digitale** (TS e nome di chi modula); **Preset** (ogni tocco passa al bookmark successivo), **Squelch** (pallino pieno = attivo, vuoto = aperto; da aperto si imposta al livello attuale +2 dB), **Slot** (tocco = TS1/TS2 in DMR); **Profilo** (apre la griglia dei profili), **Cambio server** (griglia dei server salvati sul telefono) e **Impostazioni** (solo a veicolo fermo: frequenza manuale, modulazione, passo di sintonia). Titoli e voci hanno testo fisso e i valori che cambiano stanno nella riga sotto, per restare nella quota di 5 template dell'host. Sperimentale: da provare su auto reale.
+- **in sviluppo (0.3): integrazione con Android Auto**, tutta a griglie di bottoni (gli elenchi in marcia vengono bloccati da Android Auto). Si apre direttamente sul ricevitore, collegato al server preferito (o al primo dell'elenco). Pagina principale: **Sintonia** (frequenza), **Preset - Modul.** (nome del preset di 7 caratteri e modo), **Digitale** (TS e nome di chi modula); **Preset** (ogni tocco passa al bookmark successivo), **Squelch** (pallino pieno = attivo, vuoto = aperto; da aperto si imposta al livello attuale +2 dB), **DSP** (on/off, riduzione del rumore), **Slot** (tocco = TS1/TS2 in DMR); **Profilo** (apre la griglia dei profili), **Cambio server** (griglia dei server salvati sul telefono) e **Impostazioni** (solo a veicolo fermo: frequenza manuale, modulazione, passo di sintonia). Titoli e voci hanno testo fisso e i valori che cambiano stanno nella riga sotto, per restare nella quota di 5 template dell'host. Sperimentale: da provare su auto reale.
 
 Lingua dell'interfaccia: italiano.
 
@@ -71,7 +71,7 @@ StupiSDR è distribuito con licenza **GNU General Public License versione 3** (o
 È possibile scegliere la GPL? **Sì**, per questi motivi (valutazione tecnica, non consulenza legale):
 
 - Il codice dell'app è originale e di proprietà dell'autore: non deriva da VibeSDR (GPLv3) né dal codice di OpenWebRX (AGPLv3), quindi nessuna licenza esterna impone vincoli diversi.
-- Le dipendenze sono tutte con licenza **Apache 2.0** (AndroidX/Compose/Material 3, OkHttp e Okio, kotlinx.coroutines, libreria standard di Kotlin, Gradle wrapper). La Apache 2.0 è **compatibile con la GPLv3** (non lo sarebbe con la GPLv2 "solo"): per questo è stata scelta la versione 3.
+- Le librerie Gradle sono con licenza **Apache 2.0** (AndroidX/Compose/Material 3, OkHttp e Okio, kotlinx.coroutines, libreria standard di Kotlin, Gradle wrapper; poche dipendenze indirette di Guava sono MIT o BSD); il codice di **SpeexDSP** incluso in `third_party/` è **BSD a 3 clausole**, anch'esso compatibile con la GPLv3 (elenco completo in [`third_party/SBOM.md`](third_party/SBOM.md)). La Apache 2.0 è **compatibile con la GPLv3** (non lo sarebbe con la GPLv2 "solo"): per questo è stata scelta la versione 3.
 - Il collegamento a un server OpenWebRX avviene via rete con un protocollo: il client non contiene codice del server.
 - Se in futuro si copiasse codice di VibeSDR (GPLv3) la scelta resterebbe compatibile; se si copiasse codice di OpenWebRX (AGPLv3) andrebbero rispettati anche gli obblighi della AGPL.
 
@@ -84,6 +84,7 @@ Per ridistribuire l'app su store (ad esempio Google Play) vanno comunque verific
 StupiSDR/
 ├─ README.md                    questo file (italiano + inglese)
 ├─ LICENSE                      testo della GNU GPL versione 3
+├─ third_party/                 codice open source di terzi (SpeexDSP) e SBOM
 ├─ version.properties           numero di versione (es. version=0.1)
 ├─ settings.gradle.kts, build.gradle.kts, gradle.properties
 ├─ gradlew, gradlew.bat, gradle/wrapper/      Gradle wrapper (Gradle 9.3.1)
@@ -92,11 +93,13 @@ StupiSDR/
    ├─ proguard-rules.pro
    └─ src/main/
       ├─ AndroidManifest.xml    permessi, servizio mediaPlayback
+      ├─ jni/                   libreria nativa di riduzione del rumore: ponte JNI e file ndk-build
       ├─ res/                   icona adattiva, temi
       └─ java/it/iu2tzo/stupisdr/
          ├─ Adpcm.kt            decoder IMA-ADPCM (FFT e audio)
          ├─ OwrxClient.kt       client WebSocket del protocollo OpenWebRX
          ├─ AudioPlayer.kt      riproduzione audio (AudioTrack)
+         ├─ Denoiser.kt         riduzione del rumore (ponte verso SpeexDSP)
          ├─ Waterfall.kt        palette e buffer circolare della cascata
          ├─ SdrEngine.kt        stato condiviso, comandi di sintonia, riconnessione
          ├─ ReceiverService.kt  servizio in primo piano, MediaSession, notifica
@@ -114,6 +117,7 @@ Le cartelle `build/`, `.gradle/`, `.idea/`, `local.properties`, `*.apk` e `.DoNo
 **Requisiti**
 
 - **JDK 17 o successivo** (va bene quello incluso in Android Studio).
+- **Android NDK r28.2.13676358** (`ndkVersion` in `app/build.gradle.kts`; da SDK Manager) per la libreria nativa di riduzione del rumore, compilata con `ndk-build` (`app/src/main/jni/`); ABI arm64-v8a e armeabi-v7a.
 - **Android SDK** con la piattaforma 36 (Gradle la scarica se manca, accettate le licenze) e le build-tools.
 - Connessione a Internet al primo build (Gradle e dipendenze).
 - File `local.properties` nella radice con il percorso dell'SDK, per esempio `sdk.dir=C:/Users/<utente>/AppData/Local/Android/Sdk` (oppure la variabile d'ambiente `ANDROID_HOME`). Non è versionato.
@@ -181,7 +185,7 @@ L'AAB è in `app/build/outputs/bundle/release/app-release.aab` e Gradle lo copia
    - **Cascata (in basso):** trascina per scorrere, pizzica per ingrandire, tocca per sintonizzare. Le frequenze si agganciano ai multipli del **Passo** impostato in fondo alla pagina.
    - **Profilo** e **Bookmark**: menu in alto; il bookmark imposta frequenza e modulazione.
    - **Frequenza:** tocca i numeri grandi per digitarla.
-   - **Impostazioni** (ingranaggio): volume, squelch (con il pulsante "Imposta al livello attuale + 2 dB"), larghezza di banda, palette, contrasto, reset dello zoom, tema.
+   - **Impostazioni** (ingranaggio): volume, squelch (con il pulsante "Imposta al livello attuale + 2 dB"), **riduzione del rumore** (spenta di default: toglie il fruscio di fondo nei modi analogici NFM, AM, SSB e CW con il denoise di SpeexDSP, solo sull'audio mono, senza toccare i modi digitali), larghezza di banda, palette, contrasto, reset dello zoom, tema.
 4. La freccia indietro disconnette; un secondo "indietro" dalla lista chiude l'app.
 
 <a id="it-limiti"></a>
@@ -192,13 +196,17 @@ L'AAB è in `app/build/outputs/bundle/release/app-release.aab` e Gradle lo copia
 - Nessun cambio di centro / frequenza dell'SDR né cambio di SDR; nessun pannello per i decoder lato server (ADS-B, DAB, FT8, RDS, DMR …): i modi digitali usano il demodulatore sottostante.
 - S-meter in dB relativi (non calibrato in dBm / unità S).
 - Layout pensato per telefoni in verticale: l'orientamento è bloccato in portrait (`screenOrientation="portrait"`).
-- Android Auto: integrazione sperimentale; regola dell'host: al massimo 5 template per compito, un nuovo template non consuma quota solo se ha stesso tipo, stesso titolo e stesse voci (numero e titoli); gli elenchi (`ListTemplate`) in marcia vengono bloccati, quindi si usano le griglie; in auto vera funziona solo con l'app installata da Google Play (vedi sezione 6); l'elenco dei server abilitati a collegarsi (host validator) va ancora ristretto prima di una distribuzione pubblica.
+- Android Auto: integrazione sperimentale; regola dell'host: al massimo 5 template per compito, un nuovo template non consuma quota solo se ha stesso tipo, stesso titolo e stesse voci (numero e titoli); gli elenchi (`ListTemplate`) in marcia vengono bloccati, quindi si usano le griglie; in auto vera funziona solo con l'app installata da Google Play (vedi sezione 6); nella build di release solo l'host di Android Auto può collegarsi (host validator con impronta del certificato, non provato in auto); le build di debug accettano qualsiasi host per il DHU.
 - Interfaccia solo in italiano.
 
 <a id="it-terze"></a>
 ## 11. Librerie di terze parti
 
-Tutte con licenza Apache 2.0: AndroidX (Activity, Core, Lifecycle), Jetpack Compose e Material 3, OkHttp 4.12 con Okio, kotlinx.coroutines, libreria standard di Kotlin e Gradle wrapper.
+Elenco completo con versioni e licenze in [`third_party/SBOM.md`](third_party/SBOM.md) (anche in formato [CycloneDX](third_party/sbom.cdx.json)). Il codice di terzi incluso nel repository sta in [`third_party/`](third_party/).
+
+- **[SpeexDSP](https://github.com/xiph/speexdsp)** (Xiph.Org Foundation, licenza BSD a 3 clausole): preprocessore usato per la riduzione del rumore sull'audio dei modi analogici; sorgenti non modificati in `third_party/speexdsp/`, compilati come libreria nativa con l'NDK.
+- Con licenza Apache 2.0 (librerie Gradle): AndroidX (Activity, Core, Lifecycle, Car App), Jetpack Compose e Material 3, OkHttp 4.12 con Okio, kotlinx.coroutines, libreria standard di Kotlin, e il Gradle wrapper.
+- Strumenti di compilazione, non distribuiti: Android Gradle Plugin, Gradle, Android NDK, OpenJDK.
 
 *OpenWebRX è un progetto di Jakob Ketterl, OpenWebRX+ di Marat Fayzullin (luarvique), con i rispettivi marchi e licenze. StupiSDR è un progetto indipendente, non affiliato a tali progetti.*
 
@@ -239,7 +247,7 @@ Features of the current version:
 - version number and build date in the settings;
 - **Digital modes (DMR, D-Star, NXDN, YSF, P25, M17)**: below the frequency a row with the TG or room and the name of who is transmitting; for DMR, at the first carrier after a frequency change the transmitting slot is chosen once (if both are, TS2) and from then on the choice is manual: the button shows the slot being played and two dots (green = transmitting, black = silent), and a tap switches to the other slot. Bookmarks are chosen from a bottom sheet, like profiles.
 - **Tuning interface**: frequency shown in GHz (6 decimals), MHz (4) or kHz (2); the entry dialog proposes the current frequency; the frequency scale (long labelled ticks and short ticks) sits against the waterfall and yellow triangles on the scale mark the position of bookmarks; after choosing a bookmark its name appears on the button (changing the frequency restores the "Bookmark (n)" label); tapping the waterfall does not change the frequency (tune from the spectrum, at the top); deleting a server asks for confirmation.
-- **in development (0.2): Android Auto integration**, entirely made of button grids (Android Auto blocks lists while driving). It opens directly on the receiver, connected to the preferred server (or the first in the list). Main page: **Sintonia** (frequency), **Preset - Modul.** (7-character preset name and mode), **Digitale** (TS and name of who is transmitting); **Preset** (each tap moves to the next bookmark), **Squelch** (filled dot = on, empty = open; from open it is set to the current level +2 dB), **Slot** (tap = TS1/TS2 in DMR); **Profilo** (opens the profile grid), **Cambio server** (grid of the servers saved on the phone) and **Impostazioni** (only when the vehicle is stopped: manual frequency, modulation, tuning step). Titles and items have fixed text and the changing values go in the line below, to stay within the host's quota of 5 templates. Experimental: still to be tested on a real car.
+- **in development (0.3): Android Auto integration**, entirely made of button grids (Android Auto blocks lists while driving). It opens directly on the receiver, connected to the preferred server (or the first in the list). Main page: **Sintonia** (frequency), **Preset - Modul.** (7-character preset name and mode), **Digitale** (TS and name of who is transmitting); **Preset** (each tap moves to the next bookmark), **Squelch** (filled dot = on, empty = open; from open it is set to the current level +2 dB), **DSP** (on/off, noise reduction), **Slot** (tap = TS1/TS2 in DMR); **Profilo** (opens the profile grid), **Cambio server** (grid of the servers saved on the phone) and **Impostazioni** (only when the vehicle is stopped: manual frequency, modulation, tuning step). Titles and items have fixed text and the changing values go in the line below, to stay within the host's quota of 5 templates. Experimental: still to be tested on a real car.
 
 Interface language: Italian.
 
@@ -269,7 +277,7 @@ StupiSDR is distributed under the **GNU General Public License version 3** (or, 
 Can the GPL be chosen? **Yes**, for these reasons (a technical assessment, not legal advice):
 
 - The app's code is original and owned by the author: it does not derive from VibeSDR (GPLv3) nor from the OpenWebRX code (AGPLv3), so no external license imposes different constraints.
-- The dependencies all use the **Apache 2.0** license (AndroidX/Compose/Material 3, OkHttp and Okio, kotlinx.coroutines, the Kotlin standard library, the Gradle wrapper). Apache 2.0 is **compatible with GPLv3** (it would not be with "GPLv2 only"): that is why version 3 was chosen.
+- The Gradle libraries use the **Apache 2.0** license (AndroidX/Compose/Material 3, OkHttp and Okio, kotlinx.coroutines, the Kotlin standard library, the Gradle wrapper; a few indirect Guava dependencies are MIT or BSD); the **SpeexDSP** code included in `third_party/` is **3-clause BSD**, also compatible with the GPLv3 (full list in [`third_party/SBOM.md`](third_party/SBOM.md)). Apache 2.0 is **compatible with GPLv3** (it would not be with "GPLv2 only"): that is why version 3 was chosen.
 - The connection to an OpenWebRX server takes place over the network with a protocol: the client contains no server code.
 - If VibeSDR code (GPLv3) were copied in the future the choice would remain compatible; if OpenWebRX code (AGPLv3) were copied, the AGPL obligations would also have to be met.
 
@@ -282,6 +290,7 @@ To redistribute the app on stores (for example Google Play) the store's conditio
 StupiSDR/
 ├─ README.md                    this file (Italian + English)
 ├─ LICENSE                      text of the GNU GPL version 3
+├─ third_party/                 third-party open source code (SpeexDSP) and SBOM
 ├─ version.properties           version number (e.g. version=0.1)
 ├─ settings.gradle.kts, build.gradle.kts, gradle.properties
 ├─ gradlew, gradlew.bat, gradle/wrapper/      Gradle wrapper (Gradle 9.3.1)
@@ -290,11 +299,13 @@ StupiSDR/
    ├─ proguard-rules.pro
    └─ src/main/
       ├─ AndroidManifest.xml    permissions, mediaPlayback service
+      ├─ jni/                   native noise-reduction library: JNI bridge and ndk-build files
       ├─ res/                   adaptive icon, themes
       └─ java/it/iu2tzo/stupisdr/
          ├─ Adpcm.kt            IMA-ADPCM decoder (FFT and audio)
          ├─ OwrxClient.kt       WebSocket client of the OpenWebRX protocol
          ├─ AudioPlayer.kt      audio playback (AudioTrack)
+         ├─ Denoiser.kt         noise reduction (bridge to SpeexDSP)
          ├─ Waterfall.kt        palettes and circular buffer of the waterfall
          ├─ SdrEngine.kt        shared state, tuning commands, reconnection
          ├─ ReceiverService.kt  foreground service, MediaSession, notification
@@ -312,6 +323,7 @@ The `build/`, `.gradle/`, `.idea/`, `local.properties`, `*.apk` and `.DoNotDistr
 **Requirements**
 
 - **JDK 17 or later** (the one included in Android Studio will do).
+- **Android NDK r28.2.13676358** (`ndkVersion` in `app/build.gradle.kts`; from the SDK Manager) for the native noise-reduction library, built with `ndk-build` (`app/src/main/jni/`); ABIs arm64-v8a and armeabi-v7a.
 - **Android SDK** with platform 36 (Gradle downloads it if missing, once the licenses are accepted) and the build-tools.
 - An Internet connection at the first build (Gradle and dependencies).
 - A `local.properties` file in the root with the SDK path, for example `sdk.dir=C:/Users/<user>/AppData/Local/Android/Sdk` (or the `ANDROID_HOME` environment variable). It is not versioned.
@@ -378,7 +390,7 @@ The AAB is in `app/build/outputs/bundle/release/app-release.aab` and Gradle copi
    - **Waterfall (bottom):** drag to pan, pinch to zoom, tap to tune. Frequencies snap to multiples of the **Step** set at the bottom of the page.
    - **Profile** and **Bookmark:** menus at the top; a bookmark sets frequency and modulation.
    - **Frequency:** tap the big digits to type it.
-   - **Settings** (gear): volume, squelch (with the "Set to current level + 2 dB" button), bandwidth, palette, contrast, zoom reset, theme.
+   - **Settings** (gear): volume, squelch (with the "Set to current level + 2 dB" button), **noise reduction** (off by default: removes the background hiss in the analog modes NFM, AM, SSB and CW with the SpeexDSP denoiser, on mono audio only, digital modes untouched), bandwidth, palette, contrast, zoom reset, theme.
 4. The back arrow disconnects; a second "back" from the list closes the app.
 
 <a id="en-limits"></a>
@@ -389,12 +401,16 @@ The AAB is in `app/build/outputs/bundle/release/app-release.aab` and Gradle copi
 - No change of the SDR's center / frequency nor change of SDR; no panel for server-side decoders (ADS-B, DAB, FT8, RDS, DMR …): digital modes use the underlying demodulator.
 - S-meter in relative dB (not calibrated in dBm / S units).
 - Layout designed for phones in portrait: the orientation is locked to portrait (`screenOrientation="portrait"`).
-- Android Auto: experimental integration; host rule: at most 5 templates per task, a new template does not use quota only if it has the same type, title and items (count and titles); lists (`ListTemplate`) are blocked while driving, so grids are used; in a real car it only works with the app installed from Google Play (see section 6); the list of hosts allowed to connect (host validator) still has to be restricted before any public distribution.
+- Android Auto: experimental integration; host rule: at most 5 templates per task, a new template does not use quota only if it has the same type, title and items (count and titles); lists (`ListTemplate`) are blocked while driving, so grids are used; in a real car it only works with the app installed from Google Play (see section 6); in the release build only the Android Auto host can connect (host validator with certificate fingerprint, not tested in a car); debug builds accept any host for the DHU.
 - Interface in Italian only.
 
 <a id="en-third"></a>
 ## 11. Third-party libraries
 
-All under the Apache 2.0 license: AndroidX (Activity, Core, Lifecycle), Jetpack Compose and Material 3, OkHttp 4.12 with Okio, kotlinx.coroutines, the Kotlin standard library and the Gradle wrapper.
+Full list with versions and licenses in [`third_party/SBOM.md`](third_party/SBOM.md) (also as [CycloneDX](third_party/sbom.cdx.json)). Third-party code included in the repository lives in [`third_party/`](third_party/).
+
+- **[SpeexDSP](https://github.com/xiph/speexdsp)** (Xiph.Org Foundation, 3-clause BSD license): preprocessor used for noise reduction on analog-mode audio; sources unmodified in `third_party/speexdsp/`, built as a native library with the NDK.
+- Apache 2.0 license (Gradle libraries): AndroidX (Activity, Core, Lifecycle, Car App), Jetpack Compose and Material 3, OkHttp 4.12 with Okio, kotlinx.coroutines, the Kotlin standard library, and the Gradle wrapper.
+- Build tools, not distributed: Android Gradle Plugin, Gradle, Android NDK, OpenJDK.
 
 *OpenWebRX is a project by Jakob Ketterl, OpenWebRX+ by Marat Fayzullin (luarvique), with their respective trademarks and licenses. StupiSDR is an independent project, not affiliated with those projects.*

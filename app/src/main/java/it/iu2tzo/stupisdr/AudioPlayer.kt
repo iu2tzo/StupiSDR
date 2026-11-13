@@ -17,6 +17,10 @@ class AudioPlayer {
     /** Attenuazione imposta dal focus audio (0 = muto, 1 = nessuna). */
     @Volatile var duck = 1f
         set(v) { field = v; track?.setVolume(volume * v) }
+    /** Dice se applicare la riduzione del rumore (interruttore acceso e modo analogico); valutata a ogni blocco. */
+    @Volatile var denoiseOn: () -> Boolean = { false }
+    private var denoiser: Denoiser? = null
+    private var denoiserRate = 0
     private var track: AudioTrack? = null
     private var rate = 0
     private var channels = 0
@@ -26,8 +30,18 @@ class AudioPlayer {
             val c = try { queue.take() } catch (_: InterruptedException) { break }
             if (c.pcm.isEmpty()) continue
             if (track == null || c.rate != rate || c.channels != channels) open(c.rate, c.channels)
-            track?.write(c.pcm, 0, c.pcm.size)
+            var pcm = c.pcm
+            if (c.channels == 1 && denoiseOn()) {
+                if (denoiser == null || denoiserRate != c.rate) {
+                    denoiser?.release(); denoiser = Denoiser(c.rate); denoiserRate = c.rate
+                }
+                pcm = denoiser!!.process(pcm)
+            } else if (denoiser != null) {
+                denoiser?.release(); denoiser = null
+            }
+            if (pcm.isNotEmpty()) track?.write(pcm, 0, pcm.size)
         }
+        denoiser?.release(); denoiser = null
         release()
     }
 

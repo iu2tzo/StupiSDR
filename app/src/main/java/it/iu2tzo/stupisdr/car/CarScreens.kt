@@ -104,6 +104,7 @@ class CarMainScreen(ctx: CarContext) : Screen(ctx) {
         val presetName = if (idx >= 0) s.bookmarks[idx].name.take(7) else "—"
         val open = s.squelch <= -150
         val dmr = s.mode == "dmr"
+        val dsp = SdrEngine.denoise.value
         val who = if (s.mode !in DIGITAL_VOICE) "—" else {
             val m = if (dmr) (s.meta[s.dmrPlaying] ?: s.meta.values.firstOrNull()) else s.meta.values.firstOrNull()
             val w = if (m == null) "" else listOf(m.where, m.who).filter { it.isNotBlank() }.joinToString(" · ")
@@ -121,6 +122,11 @@ class CarMainScreen(ctx: CarContext) : Screen(ctx) {
             // pallino pieno = squelch attivo, vuoto = squelch aperto
             gridItem(carContext, "Squelch", if (open) "Aperto" else "${s.squelch} dB", on = !open, listener = OnClickListener {
                 if (open) SdrEngine.setSquelchFromSmeter() else SdrEngine.setSquelch(-150)
+                invalidate()
+            }),
+            // riduzione del rumore (DSP): pallino pieno = attiva
+            gridItem(carContext, "DSP", if (dsp) "on" else "off", on = dsp, listener = OnClickListener {
+                SdrEngine.setDenoise(!dsp)
                 invalidate()
             }),
             gridItem(carContext, "Slot", if (dmr) "TS${s.dmrPlaying + 1}" else "—", listener = OnClickListener {
