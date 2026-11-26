@@ -235,8 +235,8 @@ fun ServerListScreen() {
         initial = null,
         onDismiss = { adding = false },
         onSave = { name, url ->
+            // solo salvataggio: si possono aggiungere più server, scegliere il preferito e poi connettersi
             servers = store.add(SavedServer(name, url)); adding = false
-            SdrEngine.connect(url, name)
         })
 
     editing?.let { old ->
@@ -276,7 +276,7 @@ private fun AddServerDialog(initial: SavedServer?, onDismiss: () -> Unit, onSave
             TextButton(enabled = ok, onClick = {
                 val u = url.trim().let { if ("://" in it) it else "http://$it" }
                 onSave(name.ifBlank { u.substringAfter("://").trimEnd('/') }, u.trimEnd('/'))
-            }) { Text(if (initial == null) "Salva e connetti" else "Salva") }
+            }) { Text("Salva") }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Annulla") } },
     )
