@@ -95,7 +95,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("androidx.car.app:app:1.7.0")
-    implementation("androidx.car.app:app-projected:1.7.0") // dati dell'auto (velocità) su Android Auto
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
 

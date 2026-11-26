@@ -15,11 +15,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.collectAsState
 import it.iu2tzo.stupisdr.car.DrivingState
+import it.iu2tzo.stupisdr.car.DIGITAL_VOICE
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,6 +39,7 @@ import it.iu2tzo.stupisdr.ui.SdrTheme
 class MainActivity : ComponentActivity() {
     private val askNotifications =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { /* l'audio funziona anche senza */ }
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,10 +64,10 @@ class MainActivity : ComponentActivity() {
                 onDispose { live.removeObserver(obs) }
             }
             val projecting by DrivingState.projecting.collectAsState()
-            val parked by DrivingState.parked.collectAsState()
+            val passenger by DrivingState.passenger.collectAsState()
             SdrTheme {
-                // Interfaccia completa solo senza Android Auto o con l'auto ferma da 30 s; in marcia solo i dati essenziali.
-                if (projecting && !parked) DrivingScreen() else App()
+                // Android Auto collegato: solo i dati essenziali, finché non si dichiara di essere un passeggero.
+                if (projecting && !passenger) DrivingScreen() else App()
             }
         }
     }
@@ -71,17 +76,46 @@ class MainActivity : ComponentActivity() {
     @androidx.compose.runtime.Composable
     private fun DrivingScreen() {
         val s by SdrEngine.state.collectAsState()
+        var asking by remember { mutableStateOf(false) }
+        if (asking) androidx.compose.material3.AlertDialog(
+            onDismissRequest = { asking = false },
+            modifier = Modifier.fillMaxWidth(0.94f),
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+            title = { Text("Attenzione") },
+            text = { Text("Non puoi usare il telefono mentre guidi.\n\nPer usare l'app con il telefono collegato all'auto devi confermare di essere un passeggero.") },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { asking = false; DrivingState.declarePassenger() }) { Text("Confermo che sono un passeggero") } },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { asking = false }) { Text("Torna indietro") } },
+        )
         val fg = MaterialTheme.colorScheme.onBackground
-        Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(32.dp),
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        Column(Modifier.fillMaxSize().padding(32.dp),
             verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
             if (s.link == Link.Connected) {
-                Text(ServiceFmt.freq(s.freq), color = fg, textAlign = TextAlign.Center, style = MaterialTheme.typography.displaySmall)
-                s.activeBookmark?.let { Text(it, color = fg, textAlign = TextAlign.Center, style = MaterialTheme.typography.headlineSmall) }
-                Text(s.mode.uppercase(), color = fg, textAlign = TextAlign.Center, style = MaterialTheme.typography.headlineSmall)
-                Spacer(Modifier.height(32.dp))
+                Text(ServiceFmt.freq(s.freq), color = fg, textAlign = TextAlign.Center, style = MaterialTheme.typography.displayMedium)
+                Spacer(Modifier.height(8.dp))
+                s.activeBookmark?.let { Text(it, color = fg, textAlign = TextAlign.Center, style = MaterialTheme.typography.headlineMedium) }
+                Text(s.mode.uppercase(), color = fg, textAlign = TextAlign.Center, style = MaterialTheme.typography.headlineMedium)
+                if (s.mode in DIGITAL_VOICE) {
+                    // modi digitali: timeslot (solo DMR) e chi sta modulando, come nella voce "Digitale" dell'auto
+                    val dmr = s.mode == "dmr"
+                    val m = if (dmr) (s.meta[s.dmrPlaying] ?: s.meta.values.firstOrNull()) else s.meta.values.firstOrNull()
+                    val who = if (m == null) "" else listOf(m.where, m.who).filter { it.isNotBlank() }.joinToString(" · ")
+                    Spacer(Modifier.height(16.dp))
+                    if (dmr) Text("TS${s.dmrPlaying + 1}", color = fg, textAlign = TextAlign.Center, style = MaterialTheme.typography.headlineMedium)
+                    Text(who.ifBlank { "In attesa…" }, color = fg, textAlign = TextAlign.Center, style = MaterialTheme.typography.headlineMedium)
+                }
+                Spacer(Modifier.height(40.dp))
             }
-            Text("Usa lo schermo dell'auto", color = fg, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge)
+            Text("Usa lo schermo dell'auto", color = fg, textAlign = TextAlign.Center, style = MaterialTheme.typography.headlineSmall)
         }
+        androidx.compose.material3.OutlinedButton(onClick = { asking = true },
+            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(32.dp)) { Text("Sono un passeggero") }
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        DrivingState.resetPassenger()
     }
 
     override fun onDestroy() {

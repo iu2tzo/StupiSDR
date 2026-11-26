@@ -132,11 +132,14 @@ fun ServerListScreen() {
     val activity = ctx as? android.app.Activity
     BackHandler { SdrEngine.disconnect(); activity?.finishAndRemoveTask() }
     if (appSettings) AlertDialog(onDismissRequest = { appSettings = false },
+        modifier = Modifier.fillMaxWidth(0.94f),
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
         confirmButton = { TextButton(onClick = { appSettings = false }) { Text("Chiudi") } },
         title = { Text("Impostazioni") }, text = {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text("Tema", style = MaterialTheme.typography.titleMedium)
                 ThemeChooser()
+                // la versione sta sempre in fondo
                 Text("Versione ${it.iu2tzo.stupisdr.BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -219,6 +222,8 @@ fun ServerListScreen() {
     deleting?.let { d ->
         AlertDialog(
             onDismissRequest = { deleting = null },
+            modifier = Modifier.fillMaxWidth(0.94f),
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
             title = { Text("Eliminare il server?") },
             text = { Text("${d.name.ifBlank { d.url }}\n${d.url}") },
             confirmButton = { TextButton(onClick = { servers = store.remove(d); preferred = store.preferredUrl; deleting = null }) { Text("Elimina") } },
@@ -253,12 +258,16 @@ private fun AddServerDialog(initial: SavedServer?, onDismiss: () -> Unit, onSave
     val ok = url.isNotBlank()
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.fillMaxWidth(0.94f),
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
         title = { Text(if (initial == null) "Nuovo server" else "Modifica server") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(name, { name = it }, label = { Text("Nome (facoltativo)") }, singleLine = true)
+                OutlinedTextField(name, { name = it }, label = { Text("Nome (facoltativo)") }, singleLine = true,
+                    modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(url, { url = it }, label = { Text("Indirizzo") },
-                    placeholder = { Text("192.168.1.50:8073") }, singleLine = true)
+                    placeholder = { Text("192.168.1.50:8073") }, singleLine = true,
+                    modifier = Modifier.fillMaxWidth())
                 Text("Senza schema l'app usa http. Per TLS scrivi https://…",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -583,6 +592,8 @@ private fun FrequencyDialog(current: Double, onDismiss: () -> Unit) {
     val value = text.text.toDoubleOrNull()
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.fillMaxWidth(0.94f),
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
         title = { Text("Frequenza") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
