@@ -83,7 +83,7 @@ class CarMainScreen(ctx: CarContext) : Screen(ctx) {
         val s = SdrEngine.state.value
         // la prima pagina è sempre il ricevitore; solo senza server salvati c'è un messaggio
         if (s.link == Link.Idle && ServerStore(carContext).load().isEmpty()) {
-            return MessageTemplate.Builder("Nessun server salvato. Aggiungi un server dall'app sul telefono.")
+            return MessageTemplate.Builder("Nessun server configurato. Aggiungi un server quando non guidi.")
                 .setTitle("StupiSDR").setHeaderAction(Action.APP_ICON).build()
         }
         return receiverTemplate(s)

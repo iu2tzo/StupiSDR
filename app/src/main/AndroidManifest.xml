@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- velocità dell'auto (Android Auto): il telefono mostra l'interfaccia completa solo ad auto ferma -->
+    <uses-permission android:name="com.google.android.gms.permission.CAR_SPEED" />
 
     <application
         android:allowBackup="true"
